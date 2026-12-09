@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassConnect — Student WhatsApp Messenger</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ClassConnect</h1>
+          <p class="brand-subtitle">Send WhatsApp messages to students from an Excel sheet</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="senderStatusBtn" class="sender-pill sender-pill--unconfigured" aria-label="Connect Teacher WhatsApp Web">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="senderStatusText">Connect WhatsApp Web</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Left Column: Excel Upload & Student Review Table -->
+    <section class="panel-stack">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="step-badge">Step 1</span>
+            <h2 class="card-title">Upload Student List</h2>
+          </div>
+          <a href="/api/sample-excel" class="btn-link" download="students-sample.xlsx">
+            Download sample Excel
+          </a>
+        </div>
+
+        <div class="upload-controls">
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload Excel, CSV, or text file">
+            <input type="file" id="excelInput" accept=".xlsx,.xls,.csv,.ods,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain" hidden />
+            <div class="drop-zone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+              </svg>
+            </div>
+            <p class="drop-zone-title" id="dropZoneTitle">Click to choose a file or drag it here</p>
+            <p class="drop-zone-hint">Supports .xlsx, .xls, .csv, .ods, or .txt (mobile numbers alone or with student names)</p>
+          </div>
+
+          <div class="country-row">
+            <label for="defaultCountryCode" class="field-label">Default country code (for numbers without +):</label>
+            <select id="defaultCountryCode" class="select-input select-input--compact">
+              <option value="+91">+91 (India)</option>
+              <option value="+1">+1 (US / Canada)</option>
+              <option value="+44">+44 (UK)</option>
+              <option value="+61">+61 (Australia)</option>
+              <option value="+971">+971 (UAE)</option>
+              <option value="+65">+65 (Singapore)</option>
+              <option value="">None (numbers already include +)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header card-header--wrap">
+          <div>
+            <h2 class="card-title">Review Students</h2>
+            <p class="card-subtitle" id="studentSummaryText">Upload an Excel sheet to review student names and phone numbers.</p>
+          </div>
+          <div class="table-toolbar" id="tableToolbar" hidden>
+            <div class="filter-group" role="group" aria-label="Filter students">
+              <button type="button" class="filter-chip active" data-filter="all">All (<span id="countAll">0</span>)</button>
+              <button type="button" class="filter-chip" data-filter="valid">Valid (<span id="countValid">0</span>)</button>
+              <button type="button" class="filter-chip" data-filter="invalid">Invalid (<span id="countInvalid">0</span>)</button>
+            </div>
+            <button type="button" id="clearStudentsBtn" class="btn btn-ghost btn-sm">Clear List</button>
+          </div>
+        </div>
+
+        <div id="emptyStudentsState" class="empty-state">
+          <p>No students imported yet.</p>
+          <p class="empty-state-sub">Your student list stays protected in secure session memory and is never shared.</p>
+        </div>
+
+        <div id="tableWrapper" class="table-wrapper" hidden>
+          <table class="student-table">
+            <thead>
+              <tr>
+                <th class="col-check">
+                  <input type="checkbox" id="selectAllCheckbox" aria-label="Select all valid students" />
+                </th>
+                <th>Student Name</th>
+                <th>WhatsApp Number</th>
+                <th>Validation</th>
+                <th>Sending Status</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Compose Message, Preview & Send -->
+    <section class="panel-stack">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="step-badge">Step 2</span>
+            <h2 class="card-title">Compose Message</h2>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="messageInput" class="field-label">Message</label>
+            <button type="button" id="insertNameBtn" class="placeholder-chip">
+              + Insert {StudentName}
+            </button>
+          </div>
+          <textarea
+            id="messageInput"
+            class="textarea-input"
+            rows="6"
+            maxlength="2000"
+            placeholder="Dear {StudentName}, reminder that tomorrow's class starts at 9:00 AM. Please be on time."
+          >Dear {StudentName}, reminder that classes tomorrow will start at 9:00 AM. Please be on time.</textarea>
+          <div class="textarea-footer">
+            <span class="field-help">Use <code>{StudentName}</code> to personalize each message automatically.</span>
+            <span id="charCount" class="char-count">0 / 2000</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="mediaInput" class="field-label">Attachment <span class="optional-tag">(Optional: Image, Video, or Document)</span></label>
+          </div>
+          <div class="attachment-bar">
+            <input type="file" id="mediaInput" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" hidden />
+            <button type="button" id="attachFileBtn" class="btn btn-secondary btn-sm">
+              + Attach Image / Video / File
+            </button>
+            <div id="attachmentChip" class="attachment-chip" hidden>
+              <span id="attachmentName" class="attachment-name"></span>
+              <button type="button" id="removeAttachmentBtn" class="attachment-remove" aria-label="Remove attachment">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-section">
+          <div class="preview-header">
+            <span class="field-label">Message Preview</span>
+            <div class="preview-nav" id="previewNav" hidden>
+              <button type="button" id="prevPreviewBtn" class="btn-icon" aria-label="Previous student preview">&lsaquo;</button>
+              <span id="previewIndexLabel" class="preview-index">1 / 1</span>
+              <button type="button" id="nextPreviewBtn" class="btn-icon" aria-label="Next student preview">&rsaquo;</button>
+            </div>
+          </div>
+
+          <div class="whatsapp-preview">
+            <div class="wa-preview-meta">
+              <span>From: <strong id="previewSender">WhatsApp Web (Not connected)</strong></span>
+              <span>To: <strong id="previewRecipient">Sample Student</strong></span>
+            </div>
+            <div class="wa-bubble">
+              <div id="previewAttachment" class="wa-preview-attachment" hidden></div>
+              <div id="previewBubble">Dear Aarav Sharma, reminder that classes tomorrow will start at 9:00 AM. Please be on time.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consent & Send -->
+        <div class="send-footer">
+          <label class="consent-box">
+            <input type="checkbox" id="consentCheckbox" />
+            <span>
+              I confirm that the imported students/parents have consented to receive class updates via WhatsApp.
+            </span>
+          </label>
+
+          <div id="sendProgressWrap" class="progress-wrap" hidden>
+            <div class="progress-bar-bg">
+              <div id="sendProgressBar" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+            <p id="sendProgressText" class="progress-text">Sending 0 of 0...</p>
+          </div>
+
+          <button type="button" id="sendBtn" class="btn btn-primary btn-block" disabled>
+            Send WhatsApp Messages
+          </button>
+          <p id="sendHint" class="send-hint">Connect WhatsApp Web and upload students to begin.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Teacher WhatsApp Web QR Connection Modal -->
+  <div id="waModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="waModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="waModalTitle" class="modal-title">Connect Teacher WhatsApp</h2>
+          <p class="modal-subtitle">Link your own WhatsApp account directly via WhatsApp Web to send messages from your number.</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="btn-icon" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="waConnectedBox" class="wa-connected-card" hidden>
+          <div class="wa-connected-badge">Connected via WhatsApp Web</div>
+          <p class="wa-connected-info">
+            Sending from: <strong id="waConnectedNumber">+91 ...</strong>
+            <span id="waConnectedName" class="wa-connected-name"></span>
+          </p>
+          <p class="field-help">Your WhatsApp session is active and saved locally so you don't need to scan again every time.</p>
+          <div class="modal-actions">
+            <button type="button" id="waLogoutBtn" class="btn btn-danger-outline">Disconnect WhatsApp</button>
+            <button type="button" id="waDoneBtn" class="btn btn-primary">Done</button>
+          </div>
+        </div>
+
+        <div id="waConnectBox">
+          <ol class="wa-steps">
+            <li>Open <strong>WhatsApp</strong> on your phone.</li>
+            <li>Tap <strong>Menu (&vellip;)</strong> or <strong>Settings</strong> &rarr; <strong>Linked Devices</strong> &rarr; <strong>Link a Device</strong>.</li>
+            <li>Point your phone camera at the QR code below.</li>
+          </ol>
+
+          <div class="qr-stage" id="qrStage">
+            <img id="qrImage" class="qr-image" alt="WhatsApp Web QR Code" hidden />
+            <div id="qrPlaceholder" class="qr-placeholder">
+              <div id="qrSpinner" class="spinner" hidden aria-hidden="true"></div>
+              <p id="qrStatusMessage">Preparing your WhatsApp QR code...</p>
+            </div>
+          </div>
+
+          <div id="waErrorBanner" class="feedback-banner feedback-banner--error" hidden></div>
+
+          <div class="modal-actions">
+            <button type="button" id="waRefreshQrBtn" class="btn btn-primary">Start WhatsApp Web</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
