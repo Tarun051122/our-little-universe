@@ -283,3 +283,24 @@ test("End-to-end API flow with WhatsApp Web direct connection", async () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("Multi-user session cookie isolates WhatsApp status per browser", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cc-sess-"));
+  const app = createApp({ dataDir: tmpDir, sendDelayMs: 0 });
+  const appSrv = await startServer(app);
+
+  try {
+    const res1 = await fetch(`${appSrv.baseUrl}/api/whatsapp/status`);
+    const cookie1 = res1.headers.get("set-cookie") || "";
+    assert.match(cookie1, /cc_sid=[a-f0-9]{32}/);
+
+    const res2 = await fetch(`${appSrv.baseUrl}/api/whatsapp/status`);
+    const cookie2 = res2.headers.get("set-cookie") || "";
+    assert.match(cookie2, /cc_sid=[a-f0-9]{32}/);
+    assert.notEqual(cookie1.split(";")[0], cookie2.split(";")[0]);
+  } finally {
+    await app.locals.destroyAllSessions();
+    await closeServer(appSrv.server);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

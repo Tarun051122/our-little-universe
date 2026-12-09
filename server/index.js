@@ -1,5 +1,6 @@
 "use strict";
 
+const crypto = require("crypto");
 const path = require("path");
 const express = require("express");
 const multer = require("multer");
@@ -17,13 +18,57 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function parseCookies(cookieHeader) {
+  const out = {};
+  if (!cookieHeader) return out;
+  for (const part of String(cookieHeader).split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) out[key] = decodeURIComponent(val);
+  }
+  return out;
+}
+
 function createApp(options = {}) {
-  const dataDir = options.dataDir;
+  const dataDir = options.dataDir || path.join(__dirname, "..", "data");
   const sendDelayMs = typeof options.sendDelayMs === "number" ? options.sendDelayMs : 850;
-  const waManager = options.whatsappManager || new WhatsAppWebManager({ dataDir });
+  const injectedManager = options.whatsappManager || null;
+  const sessionManagers = new Map();
+
+  function getSessionContext(req, res) {
+    if (injectedManager) {
+      return { sid: "default", waManager: injectedManager, sessionDataDir: dataDir };
+    }
+
+    const cookies = parseCookies(req.headers.cookie);
+    let sid = cookies.cc_sid;
+    if (!sid || !/^[a-f0-9]{32}$/.test(sid)) {
+      sid = crypto.randomBytes(16).toString("hex");
+      const cookieParts = [
+        `cc_sid=${sid}`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Max-Age=2592000"
+      ];
+      if (req.secure) cookieParts.push("Secure");
+      res.append("Set-Cookie", cookieParts.join("; "));
+    }
+
+    const sessionDataDir = path.join(dataDir, "sessions", sid);
+    let waManager = sessionManagers.get(sid);
+    if (!waManager) {
+      waManager = new WhatsAppWebManager({ dataDir: sessionDataDir });
+      sessionManagers.set(sid, waManager);
+    }
+    return { sid, waManager, sessionDataDir };
+  }
 
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", 1);
 
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -115,12 +160,17 @@ function createApp(options = {}) {
     res.json({ students: validated });
   });
 
-  // WhatsApp Web direct connection endpoints
+  // WhatsApp Web direct connection endpoints (isolated per browser session)
   app.get("/api/whatsapp/status", (req, res) => {
+    const { waManager } = getSessionContext(req, res);
+    if (waManager.hasSavedSession() && waManager.getStatus().status === "disconnected") {
+      waManager.connect().catch(() => {});
+    }
     res.json(waManager.getStatus());
   });
 
   app.post("/api/whatsapp/connect", async (req, res) => {
+    const { waManager } = getSessionContext(req, res);
     try {
       const status = await waManager.connect();
       res.json(status);
@@ -130,6 +180,7 @@ function createApp(options = {}) {
   });
 
   app.post("/api/whatsapp/logout", async (req, res) => {
+    const { waManager } = getSessionContext(req, res);
     try {
       const status = await waManager.logout();
       res.json(status);
@@ -144,6 +195,7 @@ function createApp(options = {}) {
   });
 
   app.post("/api/messages/send", mediaUpload.single("attachment"), async (req, res) => {
+    const { waManager, sessionDataDir } = getSessionContext(req, res);
     const waStatus = waManager.getStatus();
     if (!waStatus.connected) {
       return res.status(400).json({
@@ -236,7 +288,7 @@ function createApp(options = {}) {
             status: "sent",
             messageId: result.messageId
           },
-          dataDir
+          sessionDataDir
         );
 
         writeEvent({
@@ -255,7 +307,7 @@ function createApp(options = {}) {
             status: "failed",
             error: detail
           },
-          dataDir
+          sessionDataDir
         );
 
         writeEvent({
@@ -282,22 +334,27 @@ function createApp(options = {}) {
     res.sendFile(path.join(publicDir, "index.html"));
   });
 
-  app.locals.waManager = waManager;
+  app.locals.destroyAllSessions = async () => {
+    if (injectedManager && typeof injectedManager.destroy === "function") {
+      await injectedManager.destroy().catch(() => {});
+    }
+    for (const mgr of sessionManagers.values()) {
+      await mgr.destroy().catch(() => {});
+    }
+  };
   return app;
 }
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
+  const host = process.env.HOST || (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
   const app = createApp();
-  if (app.locals.waManager.hasSavedSession()) {
-    app.locals.waManager.connect().catch(() => {});
-  }
-  const server = app.listen(port, "127.0.0.1", () => {
-    console.log(`ClassConnect server running at http://localhost:${port}`);
+  const server = app.listen(port, host, () => {
+    console.log(`ClassConnect server running at http://${host === "0.0.0.0" ? "localhost" : host}:${port}`);
   });
 
   const shutdown = async () => {
-    await app.locals.waManager.destroy().catch(() => {});
+    await app.locals.destroyAllSessions().catch(() => {});
     server.close(() => process.exit(0));
   };
   process.on("SIGINT", shutdown);
