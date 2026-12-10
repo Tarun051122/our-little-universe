@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarun Chetti — Computer Science &amp; AI/Cloud Portfolio</title>
+  <meta name="description" content="Portfolio of Tarun Chetti — B.Tech Computer Science graduate specializing in Software Development, AI/ML, AWS Cloud, and Web Technologies." />
+  <meta name="theme-color" content="#07080a" />
+
+  <!-- Fonts: Editorial Serif (Cormorant Garamond / Instrument Serif), Geometric Sans (Plus Jakarta Sans), Mono (JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Cinematic Page Loader -->
+  <div id="page-loader" class="page-loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-monogram">TC</div>
+      <div class="loader-bar-track">
+        <div class="loader-bar-fill"></div>
+      </div>
+      <div class="loader-caption">TARUN CHETTI · PORTFOLIO</div>
+    </div>
+  </div>
+
+  <!-- Ambient Film Grain & Vignette -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-spotlight" id="ambient-spotlight" aria-hidden="true"></div>
+
+  <!-- Floating Navigation -->
+  <header class="site-header" id="site-header">
+    <nav class="nav-shell" aria-label="Primary Navigation">
+      <a href="#hero" class="nav-brand">
+        <span class="brand-mark">TC</span>
+        <span class="brand-name">Tarun Chetti</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact" class="nav-cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION — CINEMATIC INTRODUCTION -->
+    <section id="hero" class="hero-section">
+      <!-- Background Layer (Deepest Elevation) -->
+      <div class="hero-layer hero-bg-grid" data-parallax="0.15" aria-hidden="true"></div>
+      <div class="hero-layer hero-orb hero-orb-1" data-parallax="0.25" aria-hidden="true"></div>
+      <div class="hero-layer hero-orb hero-orb-2" data-parallax="0.35" aria-hidden="true"></div>
+
+      <!-- Middle-Ground: Double-Exposure Architectural / Tech Composition -->
+      <div class="hero-layer hero-double-exposure" data-parallax="0.2" aria-hidden="true">
+        <div class="de-frame">
+          <div class="de-layer de-architecture"></div>
+          <div class="de-layer de-monogram-silhouette">
+            <span>TC</span>
+          </div>
+          <div class="de-layer de-light-leak"></div>
+          <div class="de-scanlines"></div>
+        </div>
+      </div>
+
+      <!-- Foreground Content -->
+      <div class="container hero-content">
+        <div class="hero-eyebrow reveal-up">
+          <span class="status-dot"></span>
+          <span>Kakinada, Andhra Pradesh, India · Available for Entry-Level Roles</span>
+        </div>
+
+        <h1 class="hero-title reveal-up" data-delay="100">
+          <span class="title-line">TARUN</span>
+          <span class="title-line title-italic">CHETTI</span>
+        </h1>
+
+        <div class="hero-floating-card reveal-up" data-delay="200">
+          <p class="hero-summary">
+            B.Tech Computer Science graduate with knowledge of software development, AI tools, and computer applications. Strong communication, problem-solving, teamwork, and time-management skills. Quick learner who adapts to new technologies and work environments, seeking an entry-level opportunity to apply technical skills and contribute to organizational goals.
+          </p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">
+              <span>Explore My Work</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <button id="download-resume-btn" class="btn btn-secondary" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>Download Resume</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll Indicator -->
+      <a href="#about" class="scroll-indicator" aria-label="Scroll to About section">
+        <span class="scroll-text">Scroll</span>
+        <span class="scroll-line"></span>
+      </a>
+    </section>
+
+    <!-- 2. ABOUT ME SECTION — EDITORIAL MULTI-LAYERED LAYOUT -->
+    <section id="about" class="section about-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-index">01 / PROFILE</span>
+          <h2 class="section-title">Editorial <em>Overview</em></h2>
+        </div>
+
+        <div class="about-composition">
+          <!-- Elevated Main Editorial Card -->
+          <article class="about-editorial-card elev-2 reveal-up">
+            <p class="about-lead">
+              A Computer Science &amp; Engineering graduate from <strong>Godavari Institute of Engineering and Technology</strong> (2022–2026), combining foundational software engineering with hands-on experience in <strong>AI &amp; Machine Learning</strong> and <strong>AWS Cloud Computing</strong>.
+            </p>
+            <p class="about-body">
+              From building Ethereum-based decentralized applications and real-time YOLOv5 object detection models to crafting responsive web interfaces and automating workflows with Telegram Bot API, I focus on practical, high-impact engineering.
+            </p>
+          </article>
+
+          <!-- Overlapping Floating Strength Cards -->
+          <div class="about-floating-stack">
+            <div class="strength-card elev-3 reveal-up" data-delay="120">
+              <div class="strength-label">Sports &amp; Leadership</div>
+              <h3>Inter-Collegiate Kabaddi</h3>
+              <p>Participated in inter-collegiate Kabaddi competitions, developing teamwork, discipline, strategic thinking, and leadership skills.</p>
+            </div>
+
+            <div class="strength-card elev-4 reveal-up" data-delay="220">
+              <div class="strength-label">Professional Strengths</div>
+              <h3>Adaptability &amp; Collaboration</h3>
+              <p>Effective communication, collaboration, problem-solving, and self-directed learning, with the ability to adapt to new technologies and work effectively with technical and non-technical teams.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SKILLS SECTION — INTERACTIVE CLUSTERS -->
+    <section id="skills" class="section skills-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-index">02 / CAPABILITIES</span>
+          <h2 class="section-title">Technical <em>Arsenal</em></h2>
+        </div>
+
+        <div class="skills-cluster-grid">
+          <div class="skill-cluster elev-2 reveal-up" data-tilt>
+            <div class="cluster-header">
+              <span class="cluster-num">01</span>
+              <h3>Programming</h3>
+            </div>
+            <div class="skill-pills">
+              <span class="skill-pill">Java</span>
+              <span class="skill-pill">JavaScript</span>
+            </div>
+          </div>
+
+          <div class="skill-cluster elev-3 reveal-up" data-delay="80" data-tilt>
+            <div class="cluster-header">
+              <span class="cluster-num">02</span>
+              <h3>Web Technologies</h3>
+            </div>
+            <div class="skill-pills">
+              <span class="skill-pill">HTML</span>
+              <span class="skill-pill">CSS</span>
+            </div>
+          </div>
+
+          <div class="skill-cluster elev-2 reveal-up" data-delay="160" data-tilt>
+            <div class="cluster-header">
+              <span class="cluster-num">03</span>
+              <h3>Database</h3>
+            </div>
+            <div class="skill-pills">
+              <span class="skill-pill">MySQL</span>
+            </div>
+          </div>
+
+          <div class="skill-cluster elev-3 reveal-up" data-delay="240" data-tilt>
+            <div class="cluster-header">
+              <span class="cluster-num">04</span>
+              <h3>Tools</h3>
+            </div>
+            <div class="skill-pills">
+              <span class="skill-pill">Git</span>
+              <span class="skill-pill">GitHub</span>
+              <span class="skill-pill">VS Code</span>
+            </div>
+          </div>
+
+          <div class="skill-cluster skill-cluster-wide elev-4 reveal-up" data-delay="320" data-tilt>
+            <div class="cluster-header">
+              <span class="cluster-num">05</span>
+              <h3>Soft Skills</h3>
+            </div>
+            <div class="skill-pills">
+              <span class="skill-pill">Problem-Solving</span>
+              <span class="skill-pill">Teamwork</span>
+              <span class="skill-pill">Communication</span>
+              <span class="skill-pill">Adaptability</span>
+              <span class="skill-pill">Time Management</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EXPERIENCE SECTION — CINEMATIC VERTICAL TIMELINE -->
+    <section id="experience" class="section experience-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-index">03 / INTERNSHIPS</span>
+          <h2 class="section-title">Practical <em>Experience</em></h2>
+        </div>
+
+        <div class="timeline-wrapper">
+          <div class="timeline-spine" aria-hidden="true"></div>
+
+          <article class="timeline-item elev-2 reveal-up">
+            <div class="timeline-node" aria-hidden="true"></div>
+            <div class="timeline-card">
+              <div class="timeline-meta">
+                <span class="timeline-org">AIMERS</span>
+                <span class="timeline-tag">Internship</span>
+              </div>
+              <h3 class="timeline-role">AI &amp; Machine Learning Intern</h3>
+              <ul class="timeline-list">
+                <li>Developed a Telegram chatbot using the Telegram Bot API to automate user queries and reduce manual effort.</li>
+                <li>Created interactive Power BI dashboards for data visualization and data-driven decision-making.</li>
+                <li>Trained and tested a YOLOv5 object detection model using labeled data for real-time detection.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="timeline-item elev-3 reveal-up" data-delay="140">
+            <div class="timeline-node" aria-hidden="true"></div>
+            <div class="timeline-card">
+              <div class="timeline-meta">
+                <span class="timeline-org">APSSDC</span>
+                <span class="timeline-tag">Internship</span>
+              </div>
+              <h3 class="timeline-role">Cloud Computing Intern (AWS)</h3>
+              <ul class="timeline-list">
+                <li>Completed AWS training covering EC2, S3, IAM, cloud architecture, security, and deployment fundamentals.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PROJECTS SECTION — IMMERSIVE 3D-ELEVATED GALLERY -->
+    <section id="projects" class="section projects-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-index">04 / SELECTED WORKS</span>
+          <h2 class="section-title">Featured <em>Projects</em></h2>
+        </div>
+
+        <div class="projects-gallery">
+          <!-- Project 1 -->
+          <article class="project-card project-featured elev-3 reveal-up" data-tilt>
+            <div class="project-visual project-visual-1" aria-hidden="true">
+              <div class="project-overlay-grid"></div>
+              <span class="project-num">01</span>
+            </div>
+            <div class="project-body">
+              <div class="project-tags">
+                <span>Ethereum DApp</span>
+                <span>Solidity</span>
+                <span>Web3.js</span>
+              </div>
+              <h3 class="project-title">Fake Product Identification System</h3>
+              <p class="project-desc">
+                Developed an Ethereum-based DApp using Solidity and Web3.js for secure product authentication and immutable supply chain tracking, enabling product verification in under 3 seconds.
+              </p>
+              <div class="project-footer">
+                <span class="project-repo-badge">GitHub Repository Referenced</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2 -->
+          <article class="project-card elev-2 reveal-up" data-delay="120" data-tilt>
+            <div class="project-visual project-visual-2" aria-hidden="true">
+              <div class="project-overlay-grid"></div>
+              <span class="project-num">02</span>
+            </div>
+            <div class="project-body">
+              <div class="project-tags">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>JavaScript</span>
+              </div>
+              <h3 class="project-title">Spotify Clone – Music Streaming Interface</h3>
+              <p class="project-desc">
+                Developed a responsive music streaming UI with dynamic playlists and audio controls, ensuring cross-browser compatibility across Chrome, Firefox, and Edge using HTML, CSS, and JavaScript.
+              </p>
+              <div class="project-footer">
+                <span class="project-repo-badge">GitHub Repository Referenced</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3 -->
+          <article class="project-card elev-4 reveal-up" data-delay="220" data-tilt>
+            <div class="project-visual project-visual-3" aria-hidden="true">
+              <div class="project-overlay-grid"></div>
+              <span class="project-num">03</span>
+            </div>
+            <div class="project-body">
+              <div class="project-tags">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>JavaScript</span>
+              </div>
+              <h3 class="project-title">Velocity Motors – Automotive Landing Page</h3>
+              <p class="project-desc">
+                Developed a mobile-first automotive landing page using HTML, CSS, and JavaScript, featuring smooth-scroll animations, interactive UI components, responsive design, and optimized loading performance.
+              </p>
+              <div class="project-footer">
+                <span class="project-repo-badge">GitHub Repository Referenced</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. EDUCATION & CERTIFICATIONS -->
+    <section id="education" class="section education-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-index">05 / CREDENTIALS</span>
+          <h2 class="section-title">Education &amp; <em>Certifications</em></h2>
+        </div>
+
+        <div class="edu-cert-grid">
+          <!-- Education Timeline -->
+          <div class="edu-column reveal-up">
+            <h3 class="column-heading">Academic Background</h3>
+            <div class="edu-card elev-2">
+              <div class="edu-period">Aug 2022 – Jun 2026</div>
+              <h4>Godavari Institute of Engineering and Technology</h4>
+              <p class="edu-degree">B.Tech in Computer Science and Engineering</p>
+              <div class="edu-grade">CGPA: 7.69 / 10</div>
+            </div>
+
+            <div class="edu-card elev-1">
+              <div class="edu-period">Jun 2020 – May 2022</div>
+              <h4>Pragathi Junior College</h4>
+              <p class="edu-degree">Intermediate (MPC)</p>
+              <div class="edu-grade">CGPA: 5.3 / 10</div>
+            </div>
+          </div>
+
+          <!-- Certifications -->
+          <div class="cert-column reveal-up" data-delay="140">
+            <h3 class="column-heading">Certifications</h3>
+            <div class="cert-card elev-3">
+              <span class="cert-issuer">AIMER Society</span>
+              <h4>Artificial Intelligence and Machine Learning Internship Certificate</h4>
+            </div>
+            <div class="cert-card elev-2">
+              <span class="cert-issuer">APSSDC</span>
+              <h4>AWS Cloud Computing Internship Certificate</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CONTACT SECTION -->
+    <section id="contact" class="section contact-section">
+      <div class="container">
+        <div class="contact-shell elev-4 reveal-up">
+          <div class="contact-header">
+            <span class="section-index">06 / CONNECT</span>
+            <h2 class="section-title">Let's Build <em>Together</em></h2>
+            <p class="contact-subtitle">
+              Seeking an entry-level opportunity to apply technical skills and contribute to organizational goals.
+            </p>
+          </div>
+
+          <div class="contact-grid">
+            <a href="mailto:chettitarun@gmail.com" class="contact-item">
+              <span class="contact-label">Email</span>
+              <span class="contact-value">chettitarun@gmail.com</span>
+            </a>
+
+            <a href="tel:+918522036054" class="contact-item">
+              <span class="contact-label">Phone</span>
+              <span class="contact-value">+91-8522036054</span>
+            </a>
+
+            <div class="contact-item">
+              <span class="contact-label">Location</span>
+              <span class="contact-value">Kakinada, Andhra Pradesh, India</span>
+            </div>
+
+            <div class="contact-item">
+              <span class="contact-label">Profiles</span>
+              <span class="contact-value">LinkedIn · GitHub</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Tarun Chetti. Crafted with precision.</span>
+      <a href="#hero" class="back-to-top">Back to Top ↑</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
