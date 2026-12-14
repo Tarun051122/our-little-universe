@@ -26,7 +26,9 @@
     </div>
   </div>
 
-  <!-- Ambient Film Grain & Vignette -->
+  <!-- Ambient Film Grain, Thunder Canvas & Spotlight -->
+  <canvas id="thunder-canvas" class="thunder-canvas" aria-hidden="true"></canvas>
+  <div id="lightning-flash" class="lightning-flash" aria-hidden="true"></div>
   <div class="film-grain" aria-hidden="true"></div>
   <div class="ambient-spotlight" id="ambient-spotlight" aria-hidden="true"></div>
 
@@ -61,43 +63,41 @@
       <div class="hero-layer hero-orb hero-orb-1" data-parallax="0.25" aria-hidden="true"></div>
       <div class="hero-layer hero-orb hero-orb-2" data-parallax="0.35" aria-hidden="true"></div>
 
-      <!-- Middle-Ground: Double-Exposure Architectural / Tech Composition -->
-      <div class="hero-layer hero-double-exposure" data-parallax="0.2" aria-hidden="true">
-        <div class="de-frame">
-          <div class="de-layer de-architecture"></div>
-          <div class="de-layer de-monogram-silhouette">
-            <span>TC</span>
+      <!-- Foreground 2-Column Layout -->
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow reveal-up">
+            <span class="status-dot"></span>
+            <span>Kakinada, Andhra Pradesh, India · Available for Entry-Level Roles</span>
           </div>
-          <div class="de-layer de-light-leak"></div>
-          <div class="de-scanlines"></div>
+
+          <h1 class="hero-title reveal-up" data-delay="100">
+            <span class="title-line">TARUN</span>
+            <span class="title-line title-italic">CHETTI</span>
+          </h1>
+
+          <div class="hero-floating-card reveal-up" data-delay="200">
+            <p class="hero-summary">
+              B.Tech Computer Science graduate with knowledge of software development, AI tools, and computer applications. Strong communication, problem-solving, teamwork, and time-management skills. Quick learner who adapts to new technologies and work environments, seeking an entry-level opportunity to apply technical skills and contribute to organizational goals.
+            </p>
+            <div class="hero-actions">
+              <a href="#projects" class="btn btn-primary">
+                <span>Explore My Work</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </a>
+              <a href="Tarun_Chetti_Resume.pdf" download="Tarun_Chetti_Resume.pdf" id="download-resume-btn" class="btn btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>Download Resume (PDF)</span>
+              </a>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <!-- Foreground Content -->
-      <div class="container hero-content">
-        <div class="hero-eyebrow reveal-up">
-          <span class="status-dot"></span>
-          <span>Kakinada, Andhra Pradesh, India · Available for Entry-Level Roles</span>
-        </div>
-
-        <h1 class="hero-title reveal-up" data-delay="100">
-          <span class="title-line">TARUN</span>
-          <span class="title-line title-italic">CHETTI</span>
-        </h1>
-
-        <div class="hero-floating-card reveal-up" data-delay="200">
-          <p class="hero-summary">
-            B.Tech Computer Science graduate with knowledge of software development, AI tools, and computer applications. Strong communication, problem-solving, teamwork, and time-management skills. Quick learner who adapts to new technologies and work environments, seeking an entry-level opportunity to apply technical skills and contribute to organizational goals.
-          </p>
-          <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary">
-              <span>Explore My Work</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-            </a>
-            <button id="download-resume-btn" class="btn btn-secondary" type="button">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-              <span>Download Resume</span>
-            </button>
+        <!-- Right Column: Unobstructed Portrait Composition -->
+        <div class="hero-portrait-col" data-parallax="0.12">
+          <div class="de-frame">
+            <img src="portrait.jpg" alt="Tarun Chetti" class="de-portrait" />
+            <div class="de-layer de-light-leak"></div>
           </div>
         </div>
       </div>
@@ -121,10 +121,10 @@
           <!-- Elevated Main Editorial Card -->
           <article class="about-editorial-card elev-2 reveal-up">
             <p class="about-lead">
-              A Computer Science &amp; Engineering graduate from <strong>Godavari Institute of Engineering and Technology</strong> (2022–2026), combining foundational software engineering with hands-on experience in <strong>AI &amp; Machine Learning</strong> and <strong>AWS Cloud Computing</strong>.
+              A Computer Science &amp; Engineering graduate from <strong>Godavari Institute of Engineering and Technology</strong> (2022–2026), focused on <strong>building intelligent applications using AI</strong> alongside foundational software engineering and <strong>AWS Cloud Computing</strong>.
             </p>
             <p class="about-body">
-              From building Ethereum-based decentralized applications and real-time YOLOv5 object detection models to crafting responsive web interfaces and automating workflows with Telegram Bot API, I focus on practical, high-impact engineering.
+              By leveraging AI tools and machine learning models—from real-time YOLOv5 object detection and automated Telegram Bot API workflows to interactive Power BI dashboards, Ethereum DApps, and responsive web applications—I turn ideas into practical, high-impact software solutions.
             </p>
           </article>
 
@@ -247,12 +247,12 @@
             <div class="timeline-node" aria-hidden="true"></div>
             <div class="timeline-card">
               <div class="timeline-meta">
-                <span class="timeline-org">APSSDC</span>
+                <span class="timeline-org">SmartBridge &amp; APSCHE</span>
                 <span class="timeline-tag">Internship</span>
               </div>
-              <h3 class="timeline-role">Cloud Computing Intern (AWS)</h3>
+              <h3 class="timeline-role">Full Stack Development (MERN) Intern</h3>
               <ul class="timeline-list">
-                <li>Completed AWS training covering EC2, S3, IAM, cloud architecture, security, and deployment fundamentals.</li>
+                <li>Completed a 240-hour (6-month) long-term internship on Full Stack Development (MERN) organized by SmartBridge Educational Services Pvt. Ltd. in collaboration with APSCHE.</li>
               </ul>
             </div>
           </article>
@@ -272,6 +272,7 @@
           <!-- Project 1 -->
           <article class="project-card project-featured elev-3 reveal-up" data-tilt>
             <div class="project-visual project-visual-1" aria-hidden="true">
+              <img src="project-blockchain.jpg" alt="Fake Product Identification System" class="project-img" />
               <div class="project-overlay-grid"></div>
               <span class="project-num">01</span>
             </div>
@@ -286,7 +287,7 @@
                 Developed an Ethereum-based DApp using Solidity and Web3.js for secure product authentication and immutable supply chain tracking, enabling product verification in under 3 seconds.
               </p>
               <div class="project-footer">
-                <span class="project-repo-badge">GitHub Repository Referenced</span>
+                <a href="https://github.com/Tarun051122/fake-product-identification-system" target="_blank" rel="noopener noreferrer" class="project-repo-link">View on GitHub ↗</a>
               </div>
             </div>
           </article>
@@ -294,6 +295,7 @@
           <!-- Project 2 -->
           <article class="project-card elev-2 reveal-up" data-delay="120" data-tilt>
             <div class="project-visual project-visual-2" aria-hidden="true">
+              <img src="project-spotify.jpg" alt="Spotify Clone Music Streaming Interface" class="project-img" />
               <div class="project-overlay-grid"></div>
               <span class="project-num">02</span>
             </div>
@@ -308,7 +310,7 @@
                 Developed a responsive music streaming UI with dynamic playlists and audio controls, ensuring cross-browser compatibility across Chrome, Firefox, and Edge using HTML, CSS, and JavaScript.
               </p>
               <div class="project-footer">
-                <span class="project-repo-badge">GitHub Repository Referenced</span>
+                <a href="https://github.com/Tarun051122/spotify-repo" target="_blank" rel="noopener noreferrer" class="project-repo-link">View on GitHub ↗</a>
               </div>
             </div>
           </article>
@@ -316,6 +318,7 @@
           <!-- Project 3 -->
           <article class="project-card elev-4 reveal-up" data-delay="220" data-tilt>
             <div class="project-visual project-visual-3" aria-hidden="true">
+              <img src="project-velocity.jpg" alt="Velocity Motors Automotive Landing Page" class="project-img" />
               <div class="project-overlay-grid"></div>
               <span class="project-num">03</span>
             </div>
@@ -330,7 +333,30 @@
                 Developed a mobile-first automotive landing page using HTML, CSS, and JavaScript, featuring smooth-scroll animations, interactive UI components, responsive design, and optimized loading performance.
               </p>
               <div class="project-footer">
-                <span class="project-repo-badge">GitHub Repository Referenced</span>
+                <a href="https://github.com/Tarun051122/Landing-Page-repo" target="_blank" rel="noopener noreferrer" class="project-repo-link">View on GitHub ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 4 -->
+          <article class="project-card elev-3 reveal-up" data-delay="300" data-tilt>
+            <div class="project-visual project-visual-2" aria-hidden="true">
+              <img src="project-whatsapp.jpg" alt="WhatsApp Sender Bulk Messaging Web App" class="project-img" />
+              <div class="project-overlay-grid"></div>
+              <span class="project-num">04</span>
+            </div>
+            <div class="project-body">
+              <div class="project-tags">
+                <span>Node.js</span>
+                <span>Express</span>
+                <span>WhatsApp Web</span>
+              </div>
+              <h3 class="project-title">WhatsApp Sender – Bulk Messaging Web App</h3>
+              <p class="project-desc">
+                Built a web application for sending WhatsApp messages from Excel sheets via WhatsApp Web using Node.js, Express, Baileys, and XLSX.
+              </p>
+              <div class="project-footer">
+                <a href="https://github.com/Tarun051122/whatsapp-sender.git" target="_blank" rel="noopener noreferrer" class="project-repo-link">View on GitHub ↗</a>
               </div>
             </div>
           </article>
@@ -354,14 +380,30 @@
               <div class="edu-period">Aug 2022 – Jun 2026</div>
               <h4>Godavari Institute of Engineering and Technology</h4>
               <p class="edu-degree">B.Tech in Computer Science and Engineering</p>
-              <div class="edu-grade">CGPA: 7.69 / 10</div>
+              <div class="edu-card-footer">
+                <div class="edu-grade">CGPA: 7.69 / 10</div>
+                <button type="button" class="btn-doc-view" id="open-grades-btn">View Gradesheet ↗</button>
+              </div>
             </div>
 
             <div class="edu-card elev-1">
               <div class="edu-period">Jun 2020 – May 2022</div>
               <h4>Pragathi Junior College</h4>
               <p class="edu-degree">Intermediate (MPC)</p>
-              <div class="edu-grade">CGPA: 5.3 / 10</div>
+              <div class="edu-card-footer">
+                <div class="edu-grade">CGPA: 5.3 / 10</div>
+                <button type="button" class="btn-doc-view" data-doc="inter-certificate.pdf" data-title="Intermediate (MPC) Certificate">View Certificate ↗</button>
+              </div>
+            </div>
+
+            <div class="edu-card elev-1">
+              <div class="edu-period">Secondary School</div>
+              <h4>Bhaskar Talent School</h4>
+              <p class="edu-degree">10th Class (SSC)</p>
+              <div class="edu-card-footer">
+                <div class="edu-grade">Score: 93%</div>
+                <button type="button" class="btn-doc-view" data-doc="ssc-certificate.pdf" data-title="10th Class (SSC) Certificate">View Certificate ↗</button>
+              </div>
             </div>
           </div>
 
@@ -371,10 +413,16 @@
             <div class="cert-card elev-3">
               <span class="cert-issuer">AIMER Society</span>
               <h4>Artificial Intelligence and Machine Learning Internship Certificate</h4>
+              <div class="edu-card-footer">
+                <button type="button" class="btn-doc-view" data-doc="cert-aimers.jpg" data-title="AIMER Society — AI Internship Certificate">View Certificate ↗</button>
+              </div>
             </div>
             <div class="cert-card elev-2">
-              <span class="cert-issuer">APSSDC</span>
-              <h4>AWS Cloud Computing Internship Certificate</h4>
+              <span class="cert-issuer">SmartBridge &amp; APSCHE</span>
+              <h4>Full Stack Development (MERN) Internship Certificate</h4>
+              <div class="edu-card-footer">
+                <button type="button" class="btn-doc-view" data-doc="cert-fullstack.jpg" data-title="SmartBridge &amp; APSCHE — Full Stack Development (MERN) Certificate">View Certificate ↗</button>
+              </div>
             </div>
           </div>
         </div>
@@ -404,14 +452,17 @@
               <span class="contact-value">+91-8522036054</span>
             </a>
 
-            <div class="contact-item">
+            <a href="https://goo.gl/maps/BJcm4gYGjJXywk5m8" target="_blank" rel="noopener noreferrer" class="contact-item">
               <span class="contact-label">Location</span>
-              <span class="contact-value">Kakinada, Andhra Pradesh, India</span>
-            </div>
+              <span class="contact-value">Kakinada, Andhra Pradesh, India ↗</span>
+            </a>
 
             <div class="contact-item">
               <span class="contact-label">Profiles</span>
-              <span class="contact-value">LinkedIn · GitHub</span>
+              <div class="contact-links-row">
+                <a href="https://in.linkedin.com/in/chetti-tarun-5b0aa9309" target="_blank" rel="noopener noreferrer" class="contact-profile-link">LinkedIn ↗</a>
+                <a href="https://github.com/Tarun051122" target="_blank" rel="noopener noreferrer" class="contact-profile-link">GitHub ↗</a>
+              </div>
             </div>
           </div>
         </div>
@@ -425,6 +476,20 @@
       <a href="#hero" class="back-to-top">Back to Top ↑</a>
     </div>
   </footer>
+
+  <!-- Document Viewer Modal -->
+  <div id="doc-modal" class="doc-modal" aria-hidden="true" role="dialog" aria-labelledby="doc-modal-title">
+    <div class="doc-modal-backdrop" id="doc-modal-backdrop"></div>
+    <div class="doc-modal-content elev-4">
+      <div class="doc-modal-header">
+        <h3 id="doc-modal-title">B.Tech Consolidated Memorandum of Grades</h3>
+        <button type="button" class="doc-modal-close" id="doc-modal-close" aria-label="Close document">✕</button>
+      </div>
+      <div class="doc-modal-body">
+        <iframe src="btech-grades.pdf" title="B.Tech Consolidated Memorandum of Grades" class="doc-frame"></iframe>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

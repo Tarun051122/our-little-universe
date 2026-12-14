@@ -86,74 +86,128 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 7. Download Resume Action (Generates clean downloadable resume document)
-  const downloadBtn = document.getElementById('download-resume-btn');
-  if (downloadBtn) {
-    downloadBtn.addEventListener('click', () => {
-      const resumeText = [
-        'TARUN CHETTI',
-        'Kakinada, Andhra Pradesh, India',
-        'chettitarun@gmail.com | +91-8522036054 | LinkedIn | GitHub',
-        '',
-        'PROFESSIONAL SUMMARY',
-        'B.Tech Computer Science graduate with knowledge of software development, AI tools, and computer applications.',
-        'Strong communication, problem-solving, teamwork, and time-management skills. Quick learner who adapts to new',
-        'technologies and work environments, seeking an entry-level opportunity to apply technical skills and contribute',
-        'to organizational goals.',
-        '',
-        'EDUCATION',
-        '- Godavari Institute of Engineering and Technology (Aug 2022 - Jun 2026)',
-        '  B.Tech in Computer Science and Engineering | CGPA: 7.69/10',
-        '- Pragathi Junior College (Jun 2020 - May 2022)',
-        '  Intermediate (MPC) | CGPA: 5.3/10',
-        '',
-        'TECHNICAL SKILLS',
-        'Programming: Java, JavaScript',
-        'Web Technologies: HTML, CSS',
-        'Database: MySQL',
-        'Tools: Git, GitHub, VS Code',
-        'Soft Skills: Problem-Solving, Teamwork, Communication, Adaptability, Time Management',
-        '',
-        'INTERNSHIP EXPERIENCE',
-        'AI & Machine Learning Intern - AIMERS',
-        '- Developed a Telegram chatbot using the Telegram Bot API to automate user queries and reduce manual effort.',
-        '- Created interactive Power BI dashboards for data visualization and data-driven decision-making.',
-        '- Trained and tested a YOLOv5 object detection model using labeled data for real-time detection.',
-        '',
-        'Cloud Computing Intern (AWS) - APSSDC',
-        '- Completed AWS training covering EC2, S3, IAM, cloud architecture, security, and deployment fundamentals.',
-        '',
-        'PROJECTS',
-        '1. Fake Product Identification System (GitHub)',
-        '   Developed an Ethereum-based DApp using Solidity and Web3.js for secure product authentication and immutable',
-        '   supply chain tracking, enabling product verification in under 3 seconds.',
-        '2. Spotify Clone - Music Streaming Interface (GitHub)',
-        '   Developed a responsive music streaming UI with dynamic playlists and audio controls, ensuring cross-browser',
-        '   compatibility across Chrome, Firefox, and Edge using HTML, CSS, and JavaScript.',
-        '3. Velocity Motors - Automotive Landing Page (GitHub)',
-        '   Developed a mobile-first automotive landing page using HTML, CSS, and JavaScript, featuring smooth-scroll',
-        '   animations, interactive UI components, responsive design, and optimized loading performance.',
-        '',
-        'CERTIFICATIONS',
-        '- Artificial Intelligence and Machine Learning Internship Certificate - AIMER Society.',
-        '- AWS Cloud Computing Internship Certificate - APSSDC.',
-        '',
-        'ACTIVITIES & STRENGTHS',
-        '- Sports & Leadership: Participated in inter-collegiate Kabaddi competitions, developing teamwork, discipline,',
-        '  strategic thinking, and leadership skills.',
-        '- Professional Strengths: Effective communication, collaboration, problem-solving, and self-directed learning,',
-        '  with the ability to adapt to new technologies and work effectively with technical and non-technical teams.'
-      ].join('\n');
+  // 7. Background Thunder & Lightning Canvas Engine (Automatic)
+  const thunderCanvas = document.getElementById('thunder-canvas');
+  const flashOverlay = document.getElementById('lightning-flash');
 
-      const blob = new Blob([resumeText], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Tarun_Chetti_Resume.txt';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+  if (thunderCanvas) {
+    const ctx = thunderCanvas.getContext('2d');
+    let width = (thunderCanvas.width = window.innerWidth);
+    let height = (thunderCanvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = thunderCanvas.width = window.innerWidth;
+      height = thunderCanvas.height = window.innerHeight;
+    }, { passive: true });
+
+    const drawBolt = (startX, startY, endY, branches = 2, hue = Math.floor(Math.random() * 360)) => {
+      ctx.save();
+      ctx.strokeStyle = `hsla(${hue}, 95%, 72%, 0.92)`;
+      ctx.shadowColor = `hsl(${hue}, 95%, 60%)`;
+      ctx.shadowBlur = 20;
+      ctx.lineWidth = 2;
+
+      let x = startX;
+      let y = startY;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+
+      while (y < endY) {
+        const nextY = y + (12 + Math.random() * 24);
+        const nextX = x + (Math.random() - 0.5) * 46;
+        ctx.lineTo(nextX, nextY);
+
+        if (branches > 0 && Math.random() < 0.22) {
+          drawBolt(nextX, nextY, Math.min(endY, nextY + 140), branches - 1);
+        }
+        x = nextX;
+        y = nextY;
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const triggerLightning = (customX) => {
+      ctx.clearRect(0, 0, width, height);
+      const startX = customX ?? (width * 0.15 + Math.random() * width * 0.7);
+      drawBolt(startX, 0, height * (0.55 + Math.random() * 0.35), 2);
+
+      if (flashOverlay) {
+        flashOverlay.classList.add('is-flashing');
+        setTimeout(() => flashOverlay.classList.remove('is-flashing'), 110);
+      }
+
+      setTimeout(() => {
+        ctx.clearRect(0, 0, width, height);
+      }, 180);
+    };
+
+    // Ambient periodic thunder
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && Math.random() < 0.7) {
+        triggerLightning();
+      }
+    }, 4000);
+  }
+
+  // 9. Button Electric Ripple Effect
+  document.querySelectorAll('.btn').forEach((btn) => {
+    btn.addEventListener('click', function (e) {
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      const size = Math.max(rect.width, rect.height);
+      ripple.className = 'btn-ripple';
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  });
+
+  // 9. Document & Certificate Viewer Modal
+  const docModal = document.getElementById('doc-modal');
+  const openGradesBtn = document.getElementById('open-grades-btn');
+  const closeGradesBtn = document.getElementById('doc-modal-close');
+  const backdrop = document.getElementById('doc-modal-backdrop');
+  const modalTitle = document.getElementById('doc-modal-title');
+  const modalBody = docModal ? docModal.querySelector('.doc-modal-body') : null;
+
+  if (docModal && modalBody) {
+    const openDoc = (src, title) => {
+      if (modalTitle) modalTitle.textContent = title;
+      if (src.toLowerCase().endsWith('.pdf')) {
+        modalBody.innerHTML = `<iframe src="${src}" title="${title}" class="doc-frame"></iframe>`;
+      } else {
+        modalBody.innerHTML = `<img src="${src}" alt="${title}" style="width:100%;height:100%;object-fit:contain;background:#0d0f14;" />`;
+      }
+      docModal.classList.add('is-open');
+      docModal.setAttribute('aria-hidden', 'false');
+    };
+
+    const closeModal = () => {
+      docModal.classList.remove('is-open');
+      docModal.setAttribute('aria-hidden', 'true');
+    };
+
+    if (openGradesBtn) {
+      openGradesBtn.addEventListener('click', () => {
+        openDoc('btech-grades.pdf', 'B.Tech Consolidated Memorandum of Grades');
+      });
+    }
+
+    document.querySelectorAll('[data-doc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openDoc(btn.getAttribute('data-doc'), btn.getAttribute('data-title') || 'Certificate');
+      });
+    });
+
+    if (closeGradesBtn) closeGradesBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && docModal.classList.contains('is-open')) {
+        closeModal();
+      }
     });
   }
 });

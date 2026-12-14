@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fecdd3"/>
+      <stop offset="50%" stop-color="#f5d0fe"/>
+      <stop offset="100%" stop-color="#c7d2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg3)"/>
+  <circle cx="300" cy="250" r="130" fill="#fff" opacity="0.35"/>
+  <text x="300" y="275" text-anchor="middle" font-size="96">🌙✨</text>
+  <text x="300" y="470" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#881337" font-style="italic">Endless Midnight Talks</text>
+</svg>

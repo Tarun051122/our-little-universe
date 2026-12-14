@@ -49,11 +49,25 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background: radial-gradient(circle at 15% 10%, #121622 0%, var(--bg-void) 55%);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 70, 120, 0.14), transparent 40%),
+    radial-gradient(circle at 85% 20%, rgba(92, 225, 230, 0.14), transparent 42%),
+    radial-gradient(circle at 50% 60%, rgba(160, 100, 255, 0.12), transparent 50%),
+    radial-gradient(circle at 20% 85%, rgba(70, 235, 140, 0.11), transparent 42%),
+    radial-gradient(circle at 80% 85%, rgba(255, 195, 70, 0.12), transparent 42%),
+    var(--bg-void);
+  background-size: 140% 140%;
+  animation: rainbowShift 16s ease-in-out infinite alternate;
   color: var(--text-primary);
   line-height: 1.65;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+@keyframes rainbowShift {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 20% 100%; }
 }
 
 /* ==========================================================================
@@ -116,8 +130,31 @@ body {
 }
 
 /* ==========================================================================
-   AMBIENT FILM GRAIN & SPOTLIGHT
+   THUNDER CANVAS, LIGHTNING FLASH & AMBIENT EFFECTS
    ========================================================================== */
+.thunder-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.lightning-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 20%, rgba(180, 225, 255, 0.22), rgba(92, 225, 230, 0.06) 55%, transparent 80%);
+  opacity: 0;
+  transition: opacity 0.08s ease-out;
+}
+
+.lightning-flash.is-flashing {
+  opacity: 1;
+}
+
 .film-grain {
   position: fixed;
   inset: 0;
@@ -369,28 +406,45 @@ body {
   left: -6%;
 }
 
-/* Double Exposure Visual Composition */
-.hero-double-exposure {
-  display: flex;
-  justify-content: flex-end;
+/* 2-Column Hero Grid */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 3rem;
   align-items: center;
-  padding-right: 6vw;
-  opacity: 0.85;
+}
+
+.hero-portrait-col {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .de-frame {
   position: relative;
-  width: min(440px, 78vw);
-  height: min(560px, 68vh);
+  width: min(400px, 82vw);
+  height: min(520px, 68vh);
   border-radius: 220px 220px 24px 24px;
   overflow: hidden;
-  border: 1px solid rgba(212, 168, 83, 0.25);
+  border: 1px solid rgba(212, 168, 83, 0.35);
   box-shadow: 0 40px 90px rgba(0, 0, 0, 0.85);
+}
+
+.de-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  filter: contrast(1.04) brightness(1.02);
+  z-index: 0;
 }
 
 .de-layer {
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 
 .de-architecture {
@@ -539,6 +593,35 @@ body {
 
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-electric {
+  background: rgba(92, 225, 230, 0.1);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(92, 225, 230, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-electric:hover {
+  background: rgba(92, 225, 230, 0.2);
+  box-shadow: 0 0 24px rgba(92, 225, 230, 0.35);
+}
+
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(92, 225, 230, 0.7), transparent 70%);
+  transform: scale(0);
+  animation: btnRipple 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes btnRipple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
 }
 
 .scroll-indicator {
@@ -781,12 +864,26 @@ body {
 }
 
 .project-visual {
-  height: 170px;
+  height: 190px;
   position: relative;
   padding: 1.5rem;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
+  overflow: hidden;
+}
+
+.project-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-cinematic);
+}
+
+.project-card:hover .project-img {
+  transform: scale(1.06);
 }
 
 .project-visual-1 {
@@ -846,11 +943,21 @@ body {
   flex: 1;
 }
 
-.project-repo-badge {
+.project-repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  color: var(--accent-cyan);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.project-repo-link:hover {
+  color: var(--accent-amber);
+  transform: translateX(3px);
 }
 
 /* ==========================================================================
@@ -916,6 +1023,113 @@ body {
   color: var(--accent-cyan);
 }
 
+.edu-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn-doc-view {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  border: 1px solid var(--border-glow);
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.btn-doc-view:hover {
+  background: var(--accent-amber);
+  color: #07080a;
+}
+
+/* Document Viewer Modal */
+.doc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.doc-modal.is-open {
+  display: grid;
+}
+
+.doc-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 6, 8, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.doc-modal-content {
+  position: relative;
+  z-index: 1;
+  width: min(920px, 94vw);
+  height: min(86vh, 820px);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.doc-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.doc-modal-header h3 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+
+.doc-modal-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.doc-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background: #0d0f14;
+}
+
+.doc-modal-body img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.doc-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
 /* ==========================================================================
    CONTACT & FOOTER
    ========================================================================== */
@@ -968,6 +1182,24 @@ a.contact-item:hover {
   color: var(--text-primary);
 }
 
+.contact-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.contact-profile-link {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--accent-cyan);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.contact-profile-link:hover {
+  color: var(--accent-amber);
+}
+
 .site-footer {
   padding: 2.5rem 0 3.5rem;
   border-top: 1px solid var(--border-subtle);
@@ -1006,16 +1238,15 @@ a.contact-item:hover {
    RESPONSIVE DESIGN
    ========================================================================== */
 @media (max-width: 980px) {
+  .hero-grid,
   .about-composition,
   .edu-cert-grid,
   .projects-gallery {
     grid-template-columns: 1fr;
   }
 
-  .hero-double-exposure {
-    opacity: 0.32;
-    justify-content: center;
-    padding-right: 0;
+  .hero-portrait-col {
+    order: -1;
   }
 }
 
