@@ -16,7 +16,11 @@ const sans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: 'OUR LITTLE UNIVERSE ❤️',
-  description: 'A 5-level romantic interactive love story and proposal adventure.',
+  description: 'A private 5-level romantic interactive love story and proposal adventure.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RootLayout({

@@ -1,3 +1,5 @@
+export type PhotoRatio = 'auto' | 'square' | 'portrait' | 'landscape';
+
 export interface QuizQuestion {
   id: string;
   question: string;
@@ -8,17 +10,24 @@ export interface QuizQuestion {
 export interface UniverseConfig {
   id: string;
   title: string;
+  gamePassword: string;
   welcomeHeading: string;
   welcomeSubtext: string;
   bgMusicUrl: string | null;
   level1: {
     photoUrl: string;
+    photoRatio?: PhotoRatio;
+    heading?: string;
+    instruction?: string;
     caption: string;
     targetHearts: number;
   };
   level2: {
     puzzlePhotoUrl: string;
     galleryPhotos: string[];
+    photoRatio?: PhotoRatio;
+    heading?: string;
+    pairCount?: number;
     caption: string;
   };
   level3: {

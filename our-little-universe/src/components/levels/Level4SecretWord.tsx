@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowRight, Lightbulb, RotateCcw } from 'lucide-react';
 
 interface Level4Props {
   secretWord: string;
@@ -12,6 +12,18 @@ interface Level4Props {
   letterTitle: string;
   letterBody: string;
   onComplete: () => void;
+}
+
+function scrambleWord(word: string) {
+  const chars = word.split('').map((char, idx) => ({ id: `${char}-${idx}`, char }));
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  if (chars.length > 1 && chars.map((c) => c.char).join('') === word) {
+    [chars[0], chars[1]] = [chars[1], chars[0]];
+  }
+  return chars;
 }
 
 export default function Level4SecretWord({
@@ -24,16 +36,9 @@ export default function Level4SecretWord({
 }: Level4Props) {
   const target = (secretWord || 'FOREVER').trim().toUpperCase();
 
-  const scrambled = useMemo(() => {
-    const chars = target.split('').map((char, idx) => ({ id: `${char}-${idx}`, char }));
-    for (let i = chars.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [chars[i], chars[j]] = [chars[j], chars[i]];
-    }
-    return chars;
-  }, [target]);
-
+  const [scrambled] = useState(() => scrambleWord(target));
   const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const [showHint, setShowHint] = useState(false);
   const [won, setWon] = useState(false);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
 
@@ -57,6 +62,11 @@ export default function Level4SecretWord({
     }
   };
 
+  const handleRemoveAt = (slotIdx: number) => {
+    if (won || slotIdx >= pickedIds.length) return;
+    setPickedIds((prev) => prev.filter((_, i) => i !== slotIdx));
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -72,28 +82,36 @@ export default function Level4SecretWord({
         {!won ? (
           <>
             <h2 className="font-romantic mt-3 text-3xl sm:text-4xl font-bold text-rose-950">
-              Unscramble the Secret Word
+              Spell the Secret Word
             </h2>
-            <p className="mt-1.5 text-sm text-rose-700">Hint: {hint}</p>
+            <p className="mt-1.5 text-sm text-rose-700">
+              Tap the letters below to spell the word. Tap a filled box to remove a letter.
+            </p>
 
             {/* Answer slots */}
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {target.split('').map((_, idx) => {
                 const char = currentGuess[idx] || '';
                 return (
-                  <div
+                  <button
                     key={idx}
-                    className="flex h-12 w-10 sm:h-14 sm:w-12 items-center justify-center rounded-xl border-2 border-rose-300 bg-white/85 text-xl font-bold text-rose-900 shadow-sm"
+                    type="button"
+                    onClick={() => handleRemoveAt(idx)}
+                    className={`flex h-12 w-10 sm:h-14 sm:w-12 items-center justify-center rounded-xl border-2 text-xl font-bold shadow-sm transition ${
+                      char
+                        ? 'border-rose-400 bg-white text-rose-900 cursor-pointer hover:bg-rose-50'
+                        : 'border-rose-200 bg-white/60 text-rose-300'
+                    }`}
                   >
                     {char}
-                  </div>
+                  </button>
                 );
               })}
             </div>
 
             {currentGuess.length === target.length && currentGuess !== target && (
               <p className="mt-3 text-xs font-semibold text-rose-600">
-                Almost! Tap Reset to try again 💕
+                Not quite! Tap any letter above to change it or click Reset 💕
               </p>
             )}
 
@@ -120,13 +138,28 @@ export default function Level4SecretWord({
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setPickedIds([])}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-white cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> Reset Letters
-            </button>
+            <div className="mt-5 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowHint((h) => !h)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 cursor-pointer"
+              >
+                <Lightbulb className="h-3.5 w-3.5" /> {showHint ? 'Hide Hint' : 'Need a Hint?'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPickedIds([])}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-white cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Reset
+              </button>
+            </div>
+
+            {showHint && (
+              <p className="mt-3 rounded-xl bg-amber-50/90 px-4 py-2 text-xs font-medium text-amber-900">
+                💡 Hint: {hint}
+              </p>
+            )}
           </>
         ) : (
           <motion.div
@@ -147,7 +180,6 @@ export default function Level4SecretWord({
               </div>
             )}
 
-            {/* Animated Envelope */}
             <div className="mt-6">
               {!envelopeOpen ? (
                 <motion.button
@@ -169,9 +201,7 @@ export default function Level4SecretWord({
                   transition={{ duration: 0.5 }}
                   className="rounded-2xl border border-rose-200 bg-[#fffaf5] p-6 sm:p-8 text-left shadow-xl"
                 >
-                  <p className="font-romantic text-2xl font-bold text-rose-900">
-                    {letterTitle}
-                  </p>
+                  <p className="font-romantic text-2xl font-bold text-rose-900">{letterTitle}</p>
                   <p className="mt-3 whitespace-pre-line text-sm sm:text-base leading-relaxed text-rose-900/90">
                     {letterBody}
                   </p>

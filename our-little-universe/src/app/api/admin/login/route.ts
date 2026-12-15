@@ -8,12 +8,14 @@ export async function POST(request: Request) {
     if (!verifyAdminPassword(password)) {
       return NextResponse.json({ error: 'Invalid password' }, { status: 401 });
     }
+    const isHttps =
+      request.headers.get('x-forwarded-proto') === 'https' || request.url.startsWith('https://');
     const token = createSessionToken();
     const response = NextResponse.json({ authenticated: true });
     response.cookies.set(COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: isHttps,
       path: '/',
       maxAge: 60 * 60 * 24 * 7,
     });

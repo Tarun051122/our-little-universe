@@ -1,22 +1,26 @@
-import Link from 'next/link';
-import { getProgress, getUniverse } from '@/lib/db';
+import { getUniverse, resetProgress } from '@/lib/db';
+import { getAuthenticatedUserId } from '@/lib/unlock';
 import UniversePlayer from '@/components/UniversePlayer';
+import UserLoginScreen from '@/components/UserLoginScreen';
+import UserLogoutButton from '@/components/UserLogoutButton';
 
-export default function HomePage() {
-  const universe = getUniverse('demo')!;
-  const progress = getProgress('demo');
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const userId = await getAuthenticatedUserId();
+  const universe = userId ? getUniverse(userId) : null;
+
+  if (!universe) {
+    return <UserLoginScreen />;
+  }
+
+  // Always start a fresh game from the Welcome Screen when opening the website
+  const freshProgress = resetProgress(universe.id);
 
   return (
     <>
-      <UniversePlayer universe={universe} initialProgress={progress} />
-      <div className="fixed bottom-4 left-4 z-50">
-        <Link
-          href="/admin"
-          className="glass-card rounded-full px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-white/90 transition"
-        >
-          ✨ Customize in Admin
-        </Link>
-      </div>
+      <UserLogoutButton />
+      <UniversePlayer universe={universe} initialProgress={freshProgress} />
     </>
   );
 }

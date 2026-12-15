@@ -21,7 +21,7 @@ interface UniversePlayerProps {
 
 export default function UniversePlayer({ universe, initialProgress }: UniversePlayerProps) {
   const [progress, setProgress] = useState<GameProgress>(initialProgress);
-  const [musicStarted, setMusicStarted] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
 
   useEffect(() => {
     document.title = universe.title || 'OUR LITTLE UNIVERSE ❤️';
@@ -46,7 +46,7 @@ export default function UniversePlayer({ universe, initialProgress }: UniversePl
   };
 
   const handleStart = () => {
-    setMusicStarted(true);
+    setMusicOn(true);
     persistProgress({ currentLevel: 1 });
   };
 
@@ -68,7 +68,11 @@ export default function UniversePlayer({ universe, initialProgress }: UniversePl
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden pb-12">
       <RomanticBackground />
-      <MusicPlayer musicUrl={universe.bgMusicUrl} autoStartTrigger={musicStarted} />
+      <MusicPlayer
+        musicUrl={universe.bgMusicUrl}
+        musicOn={musicOn}
+        onToggle={() => setMusicOn((prev) => !prev)}
+      />
 
       {progress.currentLevel >= 1 && progress.currentLevel <= 5 && (
         <ProgressTracker
@@ -92,6 +96,9 @@ export default function UniversePlayer({ universe, initialProgress }: UniversePl
           <Level1CatchHeart
             key="level1"
             photoUrl={universe.level1.photoUrl}
+            photoRatio={universe.level1.photoRatio}
+            heading={universe.level1.heading}
+            instruction={universe.level1.instruction}
             caption={universe.level1.caption}
             targetHearts={universe.level1.targetHearts}
             onComplete={() => completeLevel(1)}
@@ -103,6 +110,9 @@ export default function UniversePlayer({ universe, initialProgress }: UniversePl
             key="level2"
             puzzlePhotoUrl={universe.level2.puzzlePhotoUrl}
             galleryPhotos={universe.level2.galleryPhotos}
+            photoRatio={universe.level2.photoRatio}
+            heading={universe.level2.heading}
+            pairCount={universe.level2.pairCount}
             caption={universe.level2.caption}
             onComplete={() => completeLevel(2)}
           />

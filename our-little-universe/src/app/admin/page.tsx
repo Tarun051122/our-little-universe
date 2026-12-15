@@ -1,127 +1,111 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import Image from 'next/image';
 import {
   Check,
   Copy,
   ExternalLink,
-  LogOut,
-  Plus,
+  KeyRound,
   RotateCcw,
   Save,
   Share2,
+  Trash2,
   Upload,
 } from 'lucide-react';
-import type { UniverseConfig } from '@/types/universe';
+import type { PhotoRatio, UniverseConfig } from '@/types/universe';
+import { createBlankUniverseTemplate } from '@/lib/defaults';
+
+type AdminTab = 'welcome' | 'level1' | 'level2' | 'level3' | 'level4' | 'level5';
+
+const TABS: { id: AdminTab; label: string }[] = [
+  { id: 'welcome', label: '✨ Welcome & Music' },
+  { id: 'level1', label: '❤️ Level 1' },
+  { id: 'level2', label: '🃏 Level 2' },
+  { id: 'level3', label: '💕 Level 3' },
+  { id: 'level4', label: '💌 Level 4' },
+  { id: 'level5', label: '💍 Proposal' },
+];
+
+const RATIO_OPTIONS: { value: PhotoRatio; label: string }[] = [
+  { value: 'auto', label: 'Auto (Full Photo - No Crop)' },
+  { value: 'square', label: 'Square (1:1)' },
+  { value: 'portrait', label: 'Portrait (3:4)' },
+  { value: 'landscape', label: 'Landscape (16:9)' },
+];
 
 export default function AdminDashboardPage() {
-  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
-
-  const [universes, setUniverses] = useState<UniverseConfig[]>([]);
-  const [selectedId, setSelectedId] = useState<string>('demo');
-  const [draft, setDraft] = useState<UniverseConfig | null>(null);
+  const [persistedId, setPersistedId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<UniverseConfig>(() => createBlankUniverseTemplate('', ''));
+  const [activeTab, setActiveTab] = useState<AdminTab>('welcome');
 
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [copied, setCopied] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
 
-  const checkSession = async () => {
-    const res = await fetch('/api/admin/session');
-    const data = await res.json();
-    setAuthenticated(Boolean(data.authenticated));
-    if (data.authenticated) {
-      await loadUniverses();
+  const handleResetForm = () => {
+    setPersistedId(null);
+    setDraft(createBlankUniverseTemplate('', ''));
+    setStatusMsg('Form reset! Enter a new User ID & Password and click Save when ready.');
+  };
+
+  const handleSaveSection = async (sectionLabel?: string) => {
+    const cleanId = draft.id.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    const cleanPassword = (draft.gamePassword || '').trim();
+
+    if (!cleanId) {
+      setStatusMsg('Please enter a Player User ID first before saving.');
+      return;
     }
-  };
-
-  const loadUniverses = async (preferId?: string) => {
-    const res = await fetch('/api/universes');
-    if (!res.ok) return;
-    const data = await res.json();
-    const list: UniverseConfig[] = data.universes || [];
-    setUniverses(list);
-    const target = list.find((u) => u.id === (preferId || selectedId)) || list[0];
-    if (target) {
-      setSelectedId(target.id);
-      setDraft(target);
+    if (!cleanPassword) {
+      setStatusMsg('Please enter a Player Password first before saving.');
+      return;
     }
-  };
 
-  useEffect(() => {
-    checkSession();
-  }, []);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError('');
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    });
-    if (res.ok) {
-      setAuthenticated(true);
-      setPassword('');
-      await loadUniverses();
-    } else {
-      setLoginError('Incorrect admin password.');
-    }
-  };
-
-  const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' });
-    setAuthenticated(false);
-    setDraft(null);
-  };
-
-  const handleCreateNew = async () => {
-    const res = await fetch('/api/universes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      await loadUniverses(data.universe.id);
-      setStatusMsg('Created a new unique proposal game!');
-    }
-  };
-
-  const handleSave = async () => {
-    if (!draft) return;
     setSaving(true);
     setStatusMsg('');
-    const res = await fetch(`/api/universes/${draft.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(draft),
-    });
-    setSaving(false);
-    if (res.ok) {
-      const data = await res.json();
-      setDraft(data.universe);
-      setUniverses((prev) => prev.map((u) => (u.id === data.universe.id ? data.universe : u)));
-      setStatusMsg('All changes saved! ❤️');
-    } else {
-      setStatusMsg('Failed to save changes.');
-    }
-  };
+    const payload = { ...draft, id: cleanId, gamePassword: cleanPassword };
 
-  const handleResetProgress = async () => {
-    if (!draft) return;
-    await fetch(`/api/progress/${draft.id}`, { method: 'DELETE' });
-    setStatusMsg('Game progress reset to Welcome Screen.');
+    try {
+      const res = persistedId
+        ? await fetch(`/api/universes/${persistedId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        : await fetch('/api/universes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+      if (res.ok) {
+        const data = await res.json();
+        setPersistedId(data.universe.id);
+        setDraft(data.universe);
+        setStatusMsg(
+          sectionLabel
+            ? `${sectionLabel} saved for "${data.universe.id}" ❤️`
+            : `All changes saved for "${data.universe.id}" ❤️`
+        );
+      } else {
+        setStatusMsg('Failed to save changes.');
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   const uploadFile = async (file: File, fieldKey: string): Promise<string | null> => {
-    if (!draft) return null;
     setUploadingField(fieldKey);
+    const cleanUploadId =
+      persistedId ||
+      draft.id.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') ||
+      'draft-media';
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('gameId', draft.id);
+    formData.append('gameId', cleanUploadId);
     try {
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
       const data = await res.json();
@@ -135,165 +119,156 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const shareUrl =
-    typeof window !== 'undefined' && draft
-      ? `${window.location.origin}/play/${draft.id}`
-      : '';
+  const appUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') ||
+    (typeof window !== 'undefined' ? window.location.origin : '');
 
-  const copyLink = () => {
-    if (!shareUrl) return;
-    navigator.clipboard.writeText(shareUrl);
+  const copyCredentials = () => {
+    const text = `Open: ${appUrl}\nUser ID: ${draft.id}\nPassword: ${draft.gamePassword || ''}`;
+    navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const whatsappShare = () => {
-    if (!shareUrl) return;
     const text = encodeURIComponent(
-      `Hey ❤️ I made a little 5-level romantic adventure just for you! Open this link: ${shareUrl}`
+      `Hey ❤️ I made a little 5-level romantic game just for you!\nOpen: ${appUrl}\nUser ID: ${draft.id}\nPassword: ${draft.gamePassword || ''}`
     );
     window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
-  if (authenticated === null) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-rose-800">
-        Loading Admin...
-      </div>
-    );
-  }
-
-  if (!authenticated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <form
-          onSubmit={handleLogin}
-          className="glass-card w-full max-w-md rounded-3xl p-8 text-center"
-        >
-          <h1 className="font-romantic text-3xl font-bold text-rose-950">
-            Admin Dashboard ❤️
-          </h1>
-          <p className="mt-2 text-sm text-rose-700">
-            Enter your admin password to customize your proposal game.
-          </p>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Admin Password"
-            className="mt-6 w-full rounded-xl border border-rose-200 bg-white/85 px-4 py-3 text-sm text-rose-950 focus:border-rose-400 focus:outline-none"
-            required
-          />
-          {loginError && <p className="mt-2 text-xs font-semibold text-red-600">{loginError}</p>}
-          <button
-            type="submit"
-            className="rose-gold-btn mt-5 w-full rounded-full py-3 text-sm font-bold text-white cursor-pointer"
-          >
-            Sign In
-          </button>
-        </form>
-      </div>
-    );
-  }
+  const renderSectionSaveButton = (sectionName: string) => (
+    <div className="pt-4 border-t border-rose-200/60 flex flex-wrap items-center justify-between gap-3">
+      <span className="text-xs font-semibold text-rose-700">
+        {persistedId ? `Saved User ID: ${persistedId}` : 'Not saved yet — click Save to apply'}
+      </span>
+      <button
+        type="button"
+        onClick={() => handleSaveSection(sectionName)}
+        disabled={saving}
+        className="rose-gold-btn inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs sm:text-sm font-bold text-white cursor-pointer"
+      >
+        <Save className="h-4 w-4" />
+        {saving ? 'Saving...' : `Save ${sectionName}`}
+      </button>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen px-4 py-8 max-w-5xl mx-auto">
-      {/* Top Bar */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div className="min-h-screen px-4 py-6 sm:py-8 max-w-5xl mx-auto">
+      {/* Header */}
+      <div className="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h1 className="font-romantic text-2xl sm:text-3xl font-bold text-rose-950">
-            Our Little Universe • Admin
+            Customize Your Proposal Game ❤️
           </h1>
-          <p className="text-xs text-rose-700">Customize levels, upload media &amp; share link</p>
+          <p className="text-xs text-rose-700">
+            Starts fresh automatically. Content is only saved when you click Save.
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={selectedId}
-            onChange={(e) => {
-              const id = e.target.value;
-              setSelectedId(id);
-              const found = universes.find((u) => u.id === id);
-              if (found) setDraft(found);
-            }}
-            className="rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-xs font-semibold text-rose-900"
-          >
-            {universes.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.id} — {u.title}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            onClick={handleCreateNew}
-            className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" /> New Game
-          </button>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1 rounded-xl bg-white/80 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-white cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" /> Logout
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleResetForm}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-white/90 px-4 py-2.5 text-xs font-bold text-rose-800 hover:bg-white shadow-sm cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> Reset All Fields
+        </button>
       </div>
 
-      {draft && (
-        <div className="space-y-6">
-          {/* Shareable Link Bar */}
-          <div className="glass-card rounded-2xl p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2">
-              Unique Shareable Link For Your Girlfriend
-            </p>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div className="space-y-5">
+        {/* Player Login Credentials Card */}
+        <div className="glass-card rounded-2xl p-5 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">
+                Player User ID
+              </label>
               <input
                 type="text"
-                readOnly
-                value={shareUrl}
-                className="flex-1 rounded-xl border border-rose-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-rose-900"
+                value={draft.id}
+                onChange={(e) => setDraft({ ...draft, id: e.target.value })}
+                placeholder="Enter User ID (e.g. sweety or 1402)"
+                className="w-full rounded-xl border border-rose-200 bg-white/90 px-3.5 py-2.5 text-sm font-bold text-rose-950 focus:border-rose-400 focus:outline-none"
               />
-              <button
-                type="button"
-                onClick={copyLink}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-100 px-4 py-2.5 text-xs font-bold text-rose-800 hover:bg-rose-200 cursor-pointer"
-              >
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                {copied ? 'Copied!' : 'Copy Link'}
-              </button>
-              <button
-                type="button"
-                onClick={whatsappShare}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-600 cursor-pointer"
-              >
-                <Share2 className="h-4 w-4" /> WhatsApp
-              </button>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">
+                <KeyRound className="h-3.5 w-3.5" />
+                Player Password
+              </label>
+              <input
+                type="text"
+                value={draft.gamePassword || ''}
+                onChange={(e) => setDraft({ ...draft, gamePassword: e.target.value })}
+                placeholder="Enter Password (e.g. mylove)"
+                className="w-full rounded-xl border border-rose-200 bg-white/90 px-3.5 py-2.5 text-sm text-rose-950 focus:border-rose-400 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-rose-200/60 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleSaveSection('User ID & Password')}
+              disabled={saving}
+              className="rose-gold-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white cursor-pointer"
+            >
+              <Save className="h-4 w-4" />
+              {saving ? 'Saving...' : 'Save Credentials'}
+            </button>
+            <button
+              type="button"
+              onClick={copyCredentials}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-100 px-4 py-2.5 text-xs font-bold text-rose-800 hover:bg-rose-200 cursor-pointer"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? 'Copied!' : 'Copy User ID & Password'}
+            </button>
+            <button
+              type="button"
+              onClick={whatsappShare}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-600 cursor-pointer"
+            >
+              <Share2 className="h-4 w-4" /> Send on WhatsApp
+            </button>
+            {persistedId && (
               <a
-                href={`/play/${draft.id}`}
+                href={`/play/${persistedId}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-purple-700"
               >
-                <ExternalLink className="h-4 w-4" /> Preview
+                <ExternalLink className="h-4 w-4" /> Preview Game
               </a>
-              <button
-                type="button"
-                onClick={handleResetProgress}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/80 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-white cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4" /> Reset Progress
-              </button>
-            </div>
+            )}
           </div>
+        </div>
 
-          {/* General & Welcome */}
+        {/* Clean Tab Switcher */}
+        <div className="flex flex-wrap gap-2">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                activeTab === tab.id
+                  ? 'bg-gradient-to-r from-rose-500 to-purple-500 text-white shadow-md'
+                  : 'glass-card text-rose-800 hover:bg-white/90'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Welcome & Music */}
+        {activeTab === 'welcome' && (
           <section className="glass-card rounded-2xl p-6 space-y-4">
             <h2 className="font-romantic text-2xl font-bold text-rose-950">
-              1. Website &amp; Welcome Screen
+              Welcome Screen &amp; Background Music
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -309,7 +284,7 @@ export default function AdminDashboardPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-rose-800 mb-1">
-                  Welcome Heading
+                  Welcome Greeting
                 </label>
                 <input
                   type="text"
@@ -321,7 +296,7 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-rose-800 mb-1">
-                Welcome Message
+                Intro Message
               </label>
               <textarea
                 rows={2}
@@ -332,9 +307,9 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-rose-800 mb-1">
-                Background Music (MP3/WAV/OGG/M4A)
+                Background Music (MP3 / WAV / M4A)
               </label>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <label className="inline-flex items-center gap-1.5 rounded-xl bg-rose-100 px-3.5 py-2 text-xs font-bold text-rose-800 cursor-pointer hover:bg-rose-200">
                   <Upload className="h-3.5 w-3.5" />
                   {uploadingField === 'bgMusic' ? 'Uploading...' : 'Upload Music'}
@@ -350,26 +325,96 @@ export default function AdminDashboardPage() {
                     }}
                   />
                 </label>
-                <span className="text-xs text-rose-700 truncate">
-                  {draft.bgMusicUrl || 'Using built-in romantic ambient chime'}
+                <span className="text-xs text-rose-700">
+                  {draft.bgMusicUrl ? 'Custom music uploaded ✓' : 'Using built-in romantic chime'}
                 </span>
               </div>
+              {draft.bgMusicUrl && (
+                <audio src={draft.bgMusicUrl} controls className="mt-3 w-full max-w-md" />
+              )}
             </div>
+            {renderSectionSaveButton('Welcome & Music')}
           </section>
+        )}
 
-          {/* Level 1 */}
+        {/* Level 1 */}
+        {activeTab === 'level1' && (
           <section className="glass-card rounded-2xl p-6 space-y-4">
             <h2 className="font-romantic text-2xl font-bold text-rose-950">
-              2. Level 1 • Catch My Heart ❤️
+              Level 1 • Pop the Love Hearts ❤️
             </h2>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-rose-800 mb-1">
-                  Unlocked Photo (JPG/PNG)
+                  Level 1 Heading
                 </label>
+                <input
+                  type="text"
+                  value={draft.level1.heading ?? ''}
+                  onChange={(e) =>
+                    setDraft({ ...draft, level1: { ...draft.level1, heading: e.target.value } })
+                  }
+                  placeholder="e.g. Tap 5 Floating Hearts"
+                  className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-rose-800 mb-1">
+                  Hearts to Tap (Number)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={draft.level1.targetHearts}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      level1: {
+                        ...draft.level1,
+                        targetHearts: Math.max(1, Number(e.target.value) || 1),
+                      },
+                    })
+                  }
+                  className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-rose-800 mb-1">
+                Instruction Text
+              </label>
+              <input
+                type="text"
+                value={draft.level1.instruction ?? ''}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    level1: { ...draft.level1, instruction: e.target.value },
+                  })
+                }
+                placeholder="Just tap the glowing hearts as they float up..."
+                className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-5 items-start">
+              <div className="overflow-hidden rounded-2xl border-2 border-white shadow-md w-44 h-32 shrink-0 bg-rose-50">
+                <Image
+                  src={draft.level1.photoUrl}
+                  alt="Level 1 preview"
+                  width={176}
+                  height={128}
+                  unoptimized
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="flex-1 space-y-3 w-full">
                 <label className="inline-flex items-center gap-1.5 rounded-xl bg-rose-100 px-3.5 py-2 text-xs font-bold text-rose-800 cursor-pointer">
                   <Upload className="h-3.5 w-3.5" />
-                  {uploadingField === 'l1Photo' ? 'Uploading...' : 'Upload Photo'}
+                  {uploadingField === 'l1Photo' ? 'Uploading...' : 'Change Level 1 Photo'}
                   <input
                     type="file"
                     accept="image/*"
@@ -382,28 +427,37 @@ export default function AdminDashboardPage() {
                     }}
                   />
                 </label>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-rose-800 mb-1">
-                  Hearts to Catch
-                </label>
-                <input
-                  type="number"
-                  min={3}
-                  max={15}
-                  value={draft.level1.targetHearts}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      level1: { ...draft.level1, targetHearts: Number(e.target.value) || 5 },
-                    })
-                  }
-                  className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
-                />
+                <div>
+                  <label className="block text-xs font-semibold text-rose-800 mb-1">
+                    Photo Ratio
+                  </label>
+                  <select
+                    value={draft.level1.photoRatio || 'auto'}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        level1: {
+                          ...draft.level1,
+                          photoRatio: e.target.value as PhotoRatio,
+                        },
+                      })
+                    }
+                    className="w-full sm:w-64 rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+                  >
+                    {RATIO_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
+
             <div>
-              <label className="block text-xs font-semibold text-rose-800 mb-1">Caption</label>
+              <label className="block text-xs font-semibold text-rose-800 mb-1">
+                Romantic Caption
+              </label>
               <input
                 type="text"
                 value={draft.level1.caption}
@@ -413,54 +467,165 @@ export default function AdminDashboardPage() {
                 className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
               />
             </div>
+            {renderSectionSaveButton('Level 1')}
           </section>
+        )}
 
-          {/* Level 2 */}
+        {/* Level 2 */}
+        {activeTab === 'level2' && (
           <section className="glass-card rounded-2xl p-6 space-y-4">
             <h2 className="font-romantic text-2xl font-bold text-rose-950">
-              3. Level 2 • Our Memory Puzzle 🧩
+              Level 2 • Love Card Match &amp; Photo Gallery 🃏
             </h2>
-            <div className="flex flex-wrap gap-4">
-              <label className="inline-flex items-center gap-1.5 rounded-xl bg-rose-100 px-3.5 py-2 text-xs font-bold text-rose-800 cursor-pointer">
-                <Upload className="h-3.5 w-3.5" />
-                {uploadingField === 'l2Puzzle' ? 'Uploading...' : 'Upload Puzzle Photo'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const url = await uploadFile(f, 'l2Puzzle');
-                    if (url)
-                      setDraft({ ...draft, level2: { ...draft.level2, puzzlePhotoUrl: url } });
-                  }}
-                />
-              </label>
 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-rose-800 mb-1">
+                  Level 2 Heading
+                </label>
+                <input
+                  type="text"
+                  value={draft.level2.heading ?? ''}
+                  onChange={(e) =>
+                    setDraft({ ...draft, level2: { ...draft.level2, heading: e.target.value } })
+                  }
+                  placeholder="Match All 4 Love Pairs"
+                  className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-rose-800 mb-1">
+                  Card Pairs (2–6)
+                </label>
+                <input
+                  type="number"
+                  min={2}
+                  max={6}
+                  value={draft.level2.pairCount ?? 4}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      level2: {
+                        ...draft.level2,
+                        pairCount: Math.max(2, Math.min(6, Number(e.target.value) || 4)),
+                      },
+                    })
+                  }
+                  className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-rose-800 mb-1">
+                  Photo Ratio (All Ratios)
+                </label>
+                <select
+                  value={draft.level2.photoRatio || 'auto'}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      level2: {
+                        ...draft.level2,
+                        photoRatio: e.target.value as PhotoRatio,
+                      },
+                    })
+                  }
+                  className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+                >
+                  {RATIO_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-rose-800 mb-2">
+                Unlocked Gallery Photos (Add or Remove Any Photo)
+              </label>
+              <div className="flex flex-wrap gap-3">
+                {draft.level2.galleryPhotos.map((src, i) => (
+                  <div
+                    key={i}
+                    className="relative overflow-hidden rounded-xl border-2 border-white shadow-sm w-28 h-28 bg-rose-50"
+                  >
+                    <Image
+                      src={src}
+                      alt={`Gallery ${i + 1}`}
+                      width={112}
+                      height={112}
+                      unoptimized
+                      className="w-full h-full object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft({
+                          ...draft,
+                          level2: {
+                            ...draft.level2,
+                            galleryPhotos: draft.level2.galleryPhotos.filter(
+                              (_, idx) => idx !== i
+                            ),
+                          },
+                        })
+                      }
+                      aria-label="Remove photo"
+                      className="absolute top-1 right-1 rounded-full bg-rose-600 p-1 text-white shadow hover:bg-rose-700 cursor-pointer"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
               <label className="inline-flex items-center gap-1.5 rounded-xl bg-purple-100 px-3.5 py-2 text-xs font-bold text-purple-800 cursor-pointer">
                 <Upload className="h-3.5 w-3.5" />
-                {uploadingField === 'l2Gallery' ? 'Uploading...' : 'Add Gallery Photo'}
+                {uploadingField === 'l2Gallery' ? 'Uploading...' : '+ Add Photo'}
                 <input
                   type="file"
                   accept="image/*"
+                  multiple
                   className="hidden"
                   onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const url = await uploadFile(f, 'l2Gallery');
-                    if (url)
+                    const files = Array.from(e.target.files || []);
+                    if (files.length === 0) return;
+                    const uploaded: string[] = [];
+                    for (const f of files) {
+                      const url = await uploadFile(f, 'l2Gallery');
+                      if (url) uploaded.push(url);
+                    }
+                    if (uploaded.length > 0) {
                       setDraft({
                         ...draft,
                         level2: {
                           ...draft.level2,
-                          galleryPhotos: [...draft.level2.galleryPhotos, url],
+                          galleryPhotos: [...draft.level2.galleryPhotos, ...uploaded],
                         },
                       });
+                    }
                   }}
                 />
               </label>
+              {draft.level2.galleryPhotos.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft({
+                      ...draft,
+                      level2: { ...draft.level2, galleryPhotos: [] },
+                    })
+                  }
+                  className="rounded-xl bg-white/80 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-white cursor-pointer"
+                >
+                  Clear All Photos
+                </button>
+              )}
             </div>
+
             <div>
               <label className="block text-xs font-semibold text-rose-800 mb-1">Caption</label>
               <input
@@ -472,15 +637,24 @@ export default function AdminDashboardPage() {
                 className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
               />
             </div>
+            {renderSectionSaveButton('Level 2')}
           </section>
+        )}
 
-          {/* Level 3 */}
+        {/* Level 3 */}
+        {activeTab === 'level3' && (
           <section className="glass-card rounded-2xl p-6 space-y-4">
             <h2 className="font-romantic text-2xl font-bold text-rose-950">
-              4. Level 3 • How Well Do You Know Us? 💕
+              Level 3 • Relationship Quiz &amp; Video 💕
             </h2>
             {draft.level3.questions.map((q, qIdx) => (
-              <div key={q.id} className="rounded-xl border border-rose-200/80 bg-white/60 p-4 space-y-2">
+              <div
+                key={q.id}
+                className="rounded-xl border border-rose-200/80 bg-white/60 p-4 space-y-2"
+              >
+                <label className="block text-[11px] font-bold text-rose-600">
+                  Question {qIdx + 1}
+                </label>
                 <input
                   type="text"
                   value={q.question}
@@ -492,21 +666,43 @@ export default function AdminDashboardPage() {
                   className="w-full rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-sm font-semibold"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {q.options.map((opt, oIdx) => (
-                    <input
-                      key={oIdx}
-                      type="text"
-                      value={opt}
-                      onChange={(e) => {
-                        const next = [...draft.level3.questions];
-                        const opts = [...q.options];
-                        opts[oIdx] = e.target.value;
-                        next[qIdx] = { ...q, options: opts };
-                        setDraft({ ...draft, level3: { ...draft.level3, questions: next } });
-                      }}
-                      className="rounded-lg border border-rose-100 bg-white px-2.5 py-1 text-xs"
-                    />
-                  ))}
+                  {q.options.map((opt, oIdx) => {
+                    const isCorrect = q.correctIndex === oIdx;
+                    return (
+                      <div key={oIdx} className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = [...draft.level3.questions];
+                            next[qIdx] = { ...q, correctIndex: oIdx };
+                            setDraft({ ...draft, level3: { ...draft.level3, questions: next } });
+                          }}
+                          title="Mark as correct answer"
+                          className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                            isCorrect
+                              ? 'bg-emerald-500 text-white shadow-sm'
+                              : 'bg-rose-100 text-rose-700 hover:bg-rose-200'
+                          }`}
+                        >
+                          {isCorrect ? '✓ Correct' : 'Set Correct'}
+                        </button>
+                        <input
+                          type="text"
+                          value={opt}
+                          onChange={(e) => {
+                            const next = [...draft.level3.questions];
+                            const opts = [...q.options];
+                            opts[oIdx] = e.target.value;
+                            next[qIdx] = { ...q, options: opts };
+                            setDraft({ ...draft, level3: { ...draft.level3, questions: next } });
+                          }}
+                          className={`w-full rounded-lg border bg-white px-2.5 py-1.5 text-xs ${
+                            isCorrect ? 'border-emerald-400 font-semibold' : 'border-rose-100'
+                          }`}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -526,21 +722,46 @@ export default function AdminDashboardPage() {
                   }}
                 />
               </label>
-              <span className="text-xs text-rose-700 truncate">
-                {draft.level3.videoUrl || 'No video uploaded yet'}
+              <span className="text-xs text-rose-700">
+                {draft.level3.videoUrl ? 'Video uploaded ✓' : 'No video uploaded yet'}
               </span>
             </div>
+            {draft.level3.videoUrl && (
+              <video
+                src={draft.level3.videoUrl}
+                controls
+                playsInline
+                preload="metadata"
+                className="max-h-56 w-full max-w-md rounded-xl border border-rose-200 bg-black"
+              />
+            )}
+            <div>
+              <label className="block text-xs font-semibold text-rose-800 mb-1">
+                Video Caption
+              </label>
+              <input
+                type="text"
+                value={draft.level3.caption}
+                onChange={(e) =>
+                  setDraft({ ...draft, level3: { ...draft.level3, caption: e.target.value } })
+                }
+                className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+              />
+            </div>
+            {renderSectionSaveButton('Level 3')}
           </section>
+        )}
 
-          {/* Level 4 */}
+        {/* Level 4 */}
+        {activeTab === 'level4' && (
           <section className="glass-card rounded-2xl p-6 space-y-4">
             <h2 className="font-romantic text-2xl font-bold text-rose-950">
-              5. Level 4 • Secret Word &amp; Love Letter 💌
+              Level 4 • Secret Word &amp; Love Letter 💌
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-rose-800 mb-1">
-                  Secret Word
+                  Secret Word (She will spell this)
                 </label>
                 <input
                   type="text"
@@ -566,10 +787,10 @@ export default function AdminDashboardPage() {
                 />
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <label className="inline-flex items-center gap-1.5 rounded-xl bg-rose-100 px-3.5 py-2 text-xs font-bold text-rose-800 cursor-pointer">
                 <Upload className="h-3.5 w-3.5" />
-                {uploadingField === 'l4Audio' ? 'Uploading...' : 'Upload Voice Recording (MP3/M4A)'}
+                {uploadingField === 'l4Audio' ? 'Uploading...' : 'Upload Voice Recording'}
                 <input
                   type="file"
                   accept="audio/*"
@@ -582,13 +803,32 @@ export default function AdminDashboardPage() {
                   }}
                 />
               </label>
-              <span className="text-xs text-rose-700 truncate">
-                {draft.level4.audioUrl || 'No voice recording uploaded yet'}
+              <span className="text-xs text-rose-700">
+                {draft.level4.audioUrl ? 'Voice note uploaded ✓' : 'No voice recording yet'}
               </span>
+            </div>
+            {draft.level4.audioUrl && (
+              <audio src={draft.level4.audioUrl} controls className="w-full max-w-md" />
+            )}
+            <div>
+              <label className="block text-xs font-semibold text-rose-800 mb-1">
+                Love Letter Title
+              </label>
+              <input
+                type="text"
+                value={draft.level4.letterTitle}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    level4: { ...draft.level4, letterTitle: e.target.value },
+                  })
+                }
+                className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold text-rose-800 mb-1">
-                Love Letter Body
+                Love Letter Message
               </label>
               <textarea
                 rows={4}
@@ -599,16 +839,33 @@ export default function AdminDashboardPage() {
                 className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
               />
             </div>
+            {renderSectionSaveButton('Level 4')}
           </section>
+        )}
 
-          {/* Level 5 & Proposal */}
+        {/* Level 5 */}
+        {activeTab === 'level5' && (
           <section className="glass-card rounded-2xl p-6 space-y-4">
             <h2 className="font-romantic text-2xl font-bold text-rose-950">
-              6. Final Proposal Screen 💍
+              Final Proposal Screen 💍
             </h2>
             <div>
+              <label className="block text-xs font-semibold text-rose-800 mb-1">Intro Line</label>
+              <input
+                type="text"
+                value={draft.level5.proposalIntro}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    level5: { ...draft.level5, proposalIntro: e.target.value },
+                  })
+                }
+                className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
               <label className="block text-xs font-semibold text-rose-800 mb-1">
-                Proposal Question
+                Main Proposal Question
               </label>
               <input
                 type="text"
@@ -624,7 +881,7 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-rose-800 mb-1">
-                Final Celebration Love Message
+                Final Celebration Love Message (Shown after she clicks YES!)
               </label>
               <textarea
                 rows={3}
@@ -638,23 +895,24 @@ export default function AdminDashboardPage() {
                 className="w-full rounded-xl border border-rose-200 bg-white/90 px-3 py-2 text-sm"
               />
             </div>
+            {renderSectionSaveButton('Proposal')}
           </section>
+        )}
 
-          {/* Save Bar */}
-          <div className="sticky bottom-4 z-40 flex items-center justify-between glass-card rounded-2xl p-4">
-            <span className="text-sm font-semibold text-rose-800">{statusMsg}</span>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="rose-gold-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-bold text-white cursor-pointer"
-            >
-              <Save className="h-4 w-4" />
-              {saving ? 'Saving...' : 'Save All Changes'}
-            </button>
-          </div>
+        {/* Sticky Bottom Save Bar */}
+        <div className="sticky bottom-4 z-40 flex items-center justify-between glass-card rounded-2xl p-4">
+          <span className="text-xs sm:text-sm font-semibold text-rose-800">{statusMsg}</span>
+          <button
+            type="button"
+            onClick={() => handleSaveSection()}
+            disabled={saving}
+            className="rose-gold-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-bold text-white cursor-pointer"
+          >
+            <Save className="h-4 w-4" />
+            {saving ? 'Saving...' : 'Save All Changes'}
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }
