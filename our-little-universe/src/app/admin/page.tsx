@@ -13,8 +13,10 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { PhotoRatio, UniverseConfig } from '@/types/universe';
+import type { PhotoRatio, ThemeId, UniverseConfig } from '@/types/universe';
 import { createBlankUniverseTemplate } from '@/lib/defaults';
+import { THEME_LIST } from '@/lib/themes';
+import RomanticBackground from '@/components/RomanticBackground';
 
 type AdminTab = 'welcome' | 'level1' | 'level2' | 'level3' | 'level4' | 'level5';
 
@@ -155,8 +157,10 @@ export default function AdminDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen px-4 py-6 sm:py-8 max-w-5xl mx-auto">
-      {/* Header */}
+    <div className="relative min-h-screen px-4 py-6 sm:py-8">
+      <RomanticBackground themeId={draft.theme} />
+      <div className="relative z-10 max-w-5xl mx-auto">
+        {/* Header */}
       <div className="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h1 className="font-romantic text-2xl sm:text-3xl font-bold text-rose-950">
@@ -306,8 +310,38 @@ export default function AdminDashboardPage() {
               />
             </div>
             <div>
+              <label className="block text-xs font-semibold text-rose-800 mb-2">
+                Choose Theme (Default: Romantic Pink)
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {THEME_LIST.map((t) => {
+                  const active = (draft.theme || 'rose-pink') === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setDraft({ ...draft, theme: t.id as ThemeId })}
+                      className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition cursor-pointer ${
+                        active
+                          ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300'
+                          : 'border-rose-200 bg-white/80 hover:bg-white'
+                      }`}
+                    >
+                      <span
+                        className="h-6 w-6 shrink-0 rounded-full border border-white shadow-sm"
+                        style={{ background: t.previewColor }}
+                      />
+                      <span className="text-xs font-bold text-rose-950 leading-tight">
+                        {t.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
               <label className="block text-xs font-semibold text-rose-800 mb-1">
-                Background Music (MP3 / WAV / M4A)
+                Background Song (Plays Across All 5 Levels &amp; Proposal)
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="inline-flex items-center gap-1.5 rounded-xl bg-rose-100 px-3.5 py-2 text-xs font-bold text-rose-800 cursor-pointer hover:bg-rose-200">
@@ -912,6 +946,7 @@ export default function AdminDashboardPage() {
             {saving ? 'Saving...' : 'Save All Changes'}
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

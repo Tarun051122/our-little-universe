@@ -2,6 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
+import type { ThemeId } from '@/types/universe';
+import { UNIVERSE_THEMES } from '@/lib/themes';
 
 interface Particle {
   id: number;
@@ -13,9 +15,13 @@ interface Particle {
   symbol: string;
 }
 
-const SYMBOLS = ['❤️', '✨', '🦋', '🌸', '💫', '💕'];
+interface RomanticBackgroundProps {
+  themeId?: ThemeId;
+}
 
-export default function RomanticBackground() {
+export default function RomanticBackground({ themeId = 'rose-pink' }: RomanticBackgroundProps) {
+  const theme = UNIVERSE_THEMES[themeId] || UNIVERSE_THEMES['rose-pink'];
+
   const particles = useMemo<Particle[]>(() => {
     return Array.from({ length: 22 }, (_, i) => ({
       id: i,
@@ -24,16 +30,19 @@ export default function RomanticBackground() {
       size: 14 + (i % 4) * 5,
       duration: 7 + (i % 6) * 2,
       delay: (i % 5) * 0.8,
-      symbol: SYMBOLS[i % SYMBOLS.length],
+      symbol: theme.symbols[i % theme.symbols.length],
     }));
-  }, []);
+  }, [theme.symbols]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-      {/* Soft dreamy ambient orbs */}
-      <div className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-rose-300/30 blur-3xl" />
-      <div className="absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-purple-300/30 blur-3xl" />
-      <div className="absolute -bottom-24 left-1/3 h-96 w-96 rounded-full bg-amber-200/30 blur-3xl" />
+    <div
+      className="pointer-events-none fixed inset-0 overflow-hidden z-0 transition-all duration-700"
+      style={{ background: theme.backgroundGradient }}
+      aria-hidden="true"
+    >
+      <div className={`absolute -top-24 -left-24 h-96 w-96 rounded-full ${theme.orb1} blur-3xl`} />
+      <div className={`absolute top-1/3 -right-24 h-96 w-96 rounded-full ${theme.orb2} blur-3xl`} />
+      <div className={`absolute -bottom-24 left-1/3 h-96 w-96 rounded-full ${theme.orb3} blur-3xl`} />
 
       {particles.map((p) => (
         <motion.div

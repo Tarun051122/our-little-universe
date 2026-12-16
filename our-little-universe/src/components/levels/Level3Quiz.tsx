@@ -71,7 +71,7 @@ export default function Level3Quiz({ questions, videoUrl, caption, onComplete }:
                 let btnStyle = 'bg-white/75 hover:bg-white border-rose-200 text-rose-900';
                 if (selectedOption !== null) {
                   if (isCorrect) {
-                    btnStyle = 'bg-emerald-100 border-emerald-400 text-emerald-900';
+                    btnStyle = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold';
                   } else if (isSelected) {
                     btnStyle = 'bg-rose-100 border-rose-400 text-rose-900';
                   }
@@ -83,13 +83,23 @@ export default function Level3Quiz({ questions, videoUrl, caption, onComplete }:
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => handleSelect(idx)}
-                    className={`w-full rounded-2xl border px-5 py-3.5 text-sm sm:text-base font-medium transition cursor-pointer ${btnStyle}`}
+                    className={`w-full rounded-2xl border px-5 py-3.5 text-sm sm:text-base font-medium transition cursor-pointer flex items-center justify-between ${btnStyle}`}
                   >
-                    {opt}
+                    <span>{opt}</span>
+                    {selectedOption !== null && isCorrect && (
+                      <span className="text-xs font-bold text-emerald-700">✓ Correct ❤️</span>
+                    )}
                   </motion.button>
                 );
               })}
             </div>
+            {selectedOption !== null && (
+              <p className="mt-4 text-xs font-semibold text-rose-700">
+                {selectedOption === currentQ.correctIndex
+                  ? 'You know us so well! 🥰'
+                  : 'Aww, close! Highlighted the right answer 💕'}
+              </p>
+            )}
           </>
         ) : (
           <motion.div

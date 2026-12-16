@@ -5,6 +5,7 @@ export function createBlankUniverseTemplate(id = '', gamePassword = ''): Univers
   return {
     id,
     title: 'OUR LITTLE UNIVERSE ❤️',
+    theme: 'rose-pink',
     gamePassword,
     welcomeHeading: 'Hey, My Favourite Person ❤️',
     welcomeSubtext:

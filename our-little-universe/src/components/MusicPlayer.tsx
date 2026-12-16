@@ -64,12 +64,13 @@ export default function MusicPlayer({ musicUrl, musicOn, onToggle }: MusicPlayer
 
     if (musicUrl) {
       stopAmbient();
-      if (audioRef.current) {
+      const audio = audioRef.current;
+      if (audio) {
         if (!musicOn) {
-          audioRef.current.pause();
+          audio.pause();
         } else {
-          audioRef.current.volume = 0.45;
-          audioRef.current.play().catch(() => {});
+          audio.volume = 0.55;
+          audio.play().catch(() => {});
         }
       }
     } else if (musicOn) {
@@ -85,7 +86,15 @@ export default function MusicPlayer({ musicUrl, musicOn, onToggle }: MusicPlayer
 
   return (
     <div className="fixed top-4 right-4 z-50">
-      {musicUrl && <audio ref={audioRef} src={musicUrl} loop preload="auto" />}
+      {musicUrl && (
+        <audio
+          ref={audioRef}
+          src={musicUrl}
+          loop
+          preload="auto"
+          playsInline
+        />
+      )}
       <button
         type="button"
         onClick={onToggle}
@@ -100,7 +109,7 @@ export default function MusicPlayer({ musicUrl, musicOn, onToggle }: MusicPlayer
         ) : (
           <>
             <Volume2 className="h-4 w-4 text-rose-600 animate-pulse" />
-            <span className="hidden sm:inline">Music On</span>
+            <span className="hidden sm:inline">{musicUrl ? 'Song On 🎵' : 'Music On'}</span>
           </>
         )}
       </button>

@@ -67,7 +67,7 @@ export default function UniversePlayer({ universe, initialProgress }: UniversePl
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden pb-12">
-      <RomanticBackground />
+      <RomanticBackground themeId={universe.theme} />
       <MusicPlayer
         musicUrl={universe.bgMusicUrl}
         musicOn={musicOn}

@@ -12,7 +12,7 @@
 
 body {
   font-family: var(--font-sans);
-  background: linear-gradient(135deg, #fff1f5 0%, #f5e8ff 35%, #fff7ed 70%, #ffe4e6 100%);
+  background: linear-gradient(135deg, #fff1f5 0%, #ffe4e6 40%, #fbcfe8 75%, #fff5f7 100%);
   background-attachment: fixed;
   color: #4a1d33;
   overflow-x: hidden;

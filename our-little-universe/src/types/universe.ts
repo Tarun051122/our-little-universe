@@ -1,5 +1,13 @@
 export type PhotoRatio = 'auto' | 'square' | 'portrait' | 'landscape';
 
+export type ThemeId =
+  | 'rose-pink'
+  | 'lavender-dream'
+  | 'midnight-stars'
+  | 'golden-sunset'
+  | 'crimson-velvet'
+  | 'mint-blossom';
+
 export interface QuizQuestion {
   id: string;
   question: string;
@@ -10,6 +18,7 @@ export interface QuizQuestion {
 export interface UniverseConfig {
   id: string;
   title: string;
+  theme?: ThemeId;
   gamePassword: string;
   welcomeHeading: string;
   welcomeSubtext: string;
