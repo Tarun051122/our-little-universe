@@ -124,6 +124,9 @@ export default function UniversePlayer({ universe, initialProgress }: UniversePl
             questions={universe.level3.questions}
             videoUrl={universe.level3.videoUrl}
             caption={universe.level3.caption}
+            onQuizFinished={(quizAnswers, quizCorrectCount, quizWrongCount) => {
+              void persistProgress({ quizAnswers, quizCorrectCount, quizWrongCount });
+            }}
             onComplete={() => completeLevel(3)}
           />
         )}

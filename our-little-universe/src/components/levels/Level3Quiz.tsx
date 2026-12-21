@@ -4,19 +4,31 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import type { QuizQuestion } from '@/types/universe';
+import type { QuizAnswerRecord, QuizQuestion } from '@/types/universe';
 
 interface Level3Props {
   questions: QuizQuestion[];
   videoUrl: string;
   caption: string;
+  onQuizFinished?: (
+    answers: QuizAnswerRecord[],
+    correctCount: number,
+    wrongCount: number
+  ) => void;
   onComplete: () => void;
 }
 
-export default function Level3Quiz({ questions, videoUrl, caption, onComplete }: Level3Props) {
+export default function Level3Quiz({
+  questions,
+  videoUrl,
+  caption,
+  onQuizFinished,
+  onComplete,
+}: Level3Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<QuizAnswerRecord[]>([]);
   const [won, setWon] = useState(false);
 
   const currentQ = questions[currentIndex];
@@ -24,9 +36,21 @@ export default function Level3Quiz({ questions, videoUrl, caption, onComplete }:
   const handleSelect = (idx: number) => {
     if (selectedOption !== null) return;
     setSelectedOption(idx);
-    if (idx === currentQ.correctIndex) {
-      setScore((s) => s + 1);
+    const isCorrect = idx === currentQ.correctIndex;
+    const nextScore = isCorrect ? score + 1 : score;
+    if (isCorrect) {
+      setScore(nextScore);
     }
+
+    const record: QuizAnswerRecord = {
+      questionId: currentQ.id,
+      question: currentQ.question,
+      selectedOption: currentQ.options[idx] ?? '',
+      correctOption: currentQ.options[currentQ.correctIndex] ?? '',
+      isCorrect,
+    };
+    const nextAnswers = [...answers, record];
+    setAnswers(nextAnswers);
 
     setTimeout(() => {
       if (currentIndex + 1 < questions.length) {
@@ -34,6 +58,8 @@ export default function Level3Quiz({ questions, videoUrl, caption, onComplete }:
         setSelectedOption(null);
       } else {
         setWon(true);
+        const wrongCount = nextAnswers.length - nextScore;
+        onQuizFinished?.(nextAnswers, nextScore, wrongCount);
         confetti({
           particleCount: 90,
           spread: 75,

@@ -1,32 +1,20 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated } from '@/lib/auth';
-import { isGameUnlockedByCookie } from '@/lib/unlock';
 import { getProgress, getUniverse, resetProgress, saveProgress } from '@/lib/db';
 
 export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const universe = getUniverse(id);
   if (!universe) {
-    return NextResponse.json({ error: 'Universe not found' }, { status: 404 });
+    return NextResponse.json({ error: 'User ID not found' }, { status: 404 });
   }
-  const authed = await isAdminAuthenticated();
-  const unlocked = await isGameUnlockedByCookie(id);
-  if (!authed && !unlocked) {
-    return NextResponse.json({ error: 'Private link locked' }, { status: 401 });
-  }
-  return NextResponse.json({ progress: getProgress(id) });
+  return NextResponse.json({ progress: getProgress(id), title: universe.title });
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const universe = getUniverse(id);
   if (!universe) {
-    return NextResponse.json({ error: 'Universe not found' }, { status: 404 });
-  }
-  const authed = await isAdminAuthenticated();
-  const unlocked = await isGameUnlockedByCookie(id);
-  if (!authed && !unlocked) {
-    return NextResponse.json({ error: 'Private link locked' }, { status: 401 });
+    return NextResponse.json({ error: 'User ID not found' }, { status: 404 });
   }
   try {
     const body = await request.json();

@@ -61,10 +61,21 @@ export interface UniverseConfig {
   updatedAt: string;
 }
 
+export interface QuizAnswerRecord {
+  questionId: string;
+  question: string;
+  selectedOption: string;
+  correctOption: string;
+  isCorrect: boolean;
+}
+
 export interface GameProgress {
   gameId: string;
   currentLevel: number; // 0 = welcome, 1..5 = levels, 6 = proposal, 7 = celebrated
   completedLevels: number[];
   accepted: boolean;
+  quizAnswers?: QuizAnswerRecord[];
+  quizCorrectCount?: number;
+  quizWrongCount?: number;
   updatedAt: string;
 }

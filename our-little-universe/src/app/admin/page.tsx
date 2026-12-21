@@ -3,22 +3,24 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import {
+  BarChart3,
   Check,
   Copy,
   ExternalLink,
   KeyRound,
+  RefreshCw,
   RotateCcw,
   Save,
   Share2,
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { PhotoRatio, ThemeId, UniverseConfig } from '@/types/universe';
+import type { GameProgress, PhotoRatio, ThemeId, UniverseConfig } from '@/types/universe';
 import { createBlankUniverseTemplate } from '@/lib/defaults';
 import { THEME_LIST } from '@/lib/themes';
 import RomanticBackground from '@/components/RomanticBackground';
 
-type AdminTab = 'welcome' | 'level1' | 'level2' | 'level3' | 'level4' | 'level5';
+type AdminTab = 'welcome' | 'level1' | 'level2' | 'level3' | 'level4' | 'level5' | 'results';
 
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'welcome', label: '✨ Welcome & Music' },
@@ -27,6 +29,7 @@ const TABS: { id: AdminTab; label: string }[] = [
   { id: 'level3', label: '💕 Level 3' },
   { id: 'level4', label: '💌 Level 4' },
   { id: 'level5', label: '💍 Proposal' },
+  { id: 'results', label: '📊 Player Results' },
 ];
 
 const RATIO_OPTIONS: { value: PhotoRatio; label: string }[] = [
@@ -45,6 +48,34 @@ export default function AdminDashboardPage() {
   const [statusMsg, setStatusMsg] = useState('');
   const [copied, setCopied] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
+
+  const [resultsUserId, setResultsUserId] = useState('');
+  const [resultsData, setResultsData] = useState<GameProgress | null>(null);
+  const [resultsLoading, setResultsLoading] = useState(false);
+  const [resultsError, setResultsError] = useState('');
+
+  const fetchPlayerResults = async (targetId: string) => {
+    const clean = targetId.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    if (!clean) {
+      setResultsError('Enter a Player User ID to check results.');
+      setResultsData(null);
+      return;
+    }
+    setResultsLoading(true);
+    setResultsError('');
+    try {
+      const res = await fetch(`/api/progress/${clean}`);
+      if (!res.ok) {
+        setResultsError(`User ID "${clean}" not found.`);
+        setResultsData(null);
+        return;
+      }
+      const data = await res.json();
+      setResultsData(data.progress as GameProgress);
+    } finally {
+      setResultsLoading(false);
+    }
+  };
 
   const handleResetForm = () => {
     setPersistedId(null);
@@ -256,7 +287,16 @@ export default function AdminDashboardPage() {
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                if (tab.id === 'results') {
+                  const candidate = persistedId || draft.id.trim();
+                  if (candidate) {
+                    setResultsUserId(candidate);
+                    void fetchPlayerResults(candidate);
+                  }
+                }
+              }}
               className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-gradient-to-r from-rose-500 to-purple-500 text-white shadow-md'
@@ -930,6 +970,145 @@ export default function AdminDashboardPage() {
               />
             </div>
             {renderSectionSaveButton('Proposal')}
+          </section>
+        )}
+
+        {/* Player Progress & Quiz Results */}
+        {activeTab === 'results' && (
+          <section className="glass-card rounded-2xl p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-romantic text-2xl font-bold text-rose-950 flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5 text-rose-600" />
+                  Player Progress &amp; Quiz Results
+                </h2>
+                <p className="text-xs text-rose-700">
+                  Check how many levels she completed and which quiz answers were right or wrong.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={resultsUserId}
+                onChange={(e) => setResultsUserId(e.target.value)}
+                placeholder="Enter Player User ID (e.g. demo)"
+                className="flex-1 rounded-xl border border-rose-200 bg-white/90 px-3.5 py-2.5 text-sm font-medium text-rose-950 focus:border-rose-400 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => fetchPlayerResults(resultsUserId)}
+                disabled={resultsLoading}
+                className="rose-gold-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-bold text-white cursor-pointer"
+              >
+                <RefreshCw className={`h-4 w-4 ${resultsLoading ? 'animate-spin' : ''}`} />
+                {resultsLoading ? 'Checking...' : 'Check Results'}
+              </button>
+            </div>
+
+            {resultsError && (
+              <p className="text-xs font-semibold text-rose-600">{resultsError}</p>
+            )}
+
+            {resultsData && (
+              <div className="space-y-5 pt-2">
+                {/* Level Completion Summary */}
+                <div className="rounded-2xl border border-rose-200/80 bg-white/75 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-rose-950">
+                      Levels Completed: {resultsData.completedLevels.length} / 5
+                    </span>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${
+                        resultsData.accepted
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      {resultsData.accepted ? '💍 Proposal Accepted: YES ❤️' : 'Proposal: Pending'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-2">
+                    {[1, 2, 3, 4, 5].map((lvl) => {
+                      const done = resultsData.completedLevels.includes(lvl);
+                      return (
+                        <div
+                          key={lvl}
+                          className={`rounded-xl py-2.5 text-center text-xs font-bold border ${
+                            done
+                              ? 'bg-emerald-100 border-emerald-300 text-emerald-900'
+                              : 'bg-rose-50/70 border-rose-200 text-rose-400'
+                          }`}
+                        >
+                          Level {lvl} {done ? '✓' : '•'}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Level 3 Quiz Breakdown */}
+                <div className="rounded-2xl border border-rose-200/80 bg-white/75 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-rose-950">
+                      Level 3 Quiz Answers
+                    </h3>
+                    <div className="flex items-center gap-2 text-xs font-bold">
+                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">
+                        ✓ Correct: {resultsData.quizCorrectCount ?? 0}
+                      </span>
+                      <span className="rounded-full bg-red-100 px-3 py-1 text-red-700">
+                        ✗ Wrong: {resultsData.quizWrongCount ?? 0}
+                      </span>
+                    </div>
+                  </div>
+
+                  {!resultsData.quizAnswers || resultsData.quizAnswers.length === 0 ? (
+                    <p className="text-xs text-rose-600">
+                      She has not completed the Level 3 quiz yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {resultsData.quizAnswers.map((ans, idx) => (
+                        <div
+                          key={idx}
+                          className={`rounded-xl border p-3 text-xs space-y-1 ${
+                            ans.isCorrect
+                              ? 'border-emerald-200 bg-emerald-50/60'
+                              : 'border-red-200 bg-red-50/60'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-bold text-rose-950">
+                              Q{idx + 1}: {ans.question}
+                            </p>
+                            <span
+                              className={`shrink-0 rounded-full px-2.5 py-0.5 font-bold ${
+                                ans.isCorrect
+                                  ? 'bg-emerald-500 text-white'
+                                  : 'bg-red-500 text-white'
+                              }`}
+                            >
+                              {ans.isCorrect ? '✓ Correct' : '✗ Wrong'}
+                            </span>
+                          </div>
+                          <p className="text-rose-900">
+                            <strong>Her Answer:</strong> {ans.selectedOption}
+                          </p>
+                          {!ans.isCorrect && (
+                            <p className="text-emerald-800">
+                              <strong>Correct Answer:</strong> {ans.correctOption}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
         )}
 

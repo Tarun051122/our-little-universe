@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
-import { getUniverse, resetProgress } from '@/lib/db';
+import { getUniverse } from '@/lib/db';
 import UniversePlayer from '@/components/UniversePlayer';
+import type { GameProgress } from '@/types/universe';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,15 @@ export default async function PlayUniversePage({
     notFound();
   }
 
-  // Always start a fresh game when opening preview
-  const freshProgress = resetProgress(id);
-  return <UniversePlayer universe={universe} initialProgress={freshProgress} />;
+  const freshStart: GameProgress = {
+    gameId: id,
+    currentLevel: 0,
+    completedLevels: [],
+    accepted: false,
+    quizAnswers: [],
+    quizCorrectCount: 0,
+    quizWrongCount: 0,
+    updatedAt: new Date().toISOString(),
+  };
+  return <UniversePlayer universe={universe} initialProgress={freshStart} />;
 }

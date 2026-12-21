@@ -139,6 +139,9 @@ export function getProgress(gameId: string): GameProgress {
     currentLevel: 0,
     completedLevels: [],
     accepted: false,
+    quizAnswers: [],
+    quizCorrectCount: 0,
+    quizWrongCount: 0,
     updatedAt: '2026-01-01T00:00:00.000Z',
   };
 }
@@ -164,6 +167,9 @@ export function resetProgress(gameId: string): GameProgress {
     currentLevel: 0,
     completedLevels: [],
     accepted: false,
+    quizAnswers: [],
+    quizCorrectCount: 0,
+    quizWrongCount: 0,
     updatedAt: new Date().toISOString(),
   };
   db.progress[gameId] = fresh;
