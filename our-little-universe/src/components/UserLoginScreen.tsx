@@ -95,9 +95,9 @@ export default function UserLoginScreen() {
         <div className="mt-6 pt-4 border-t border-rose-200/60">
           <Link
             href="/admin"
-            className="text-xs font-semibold text-rose-700 hover:text-rose-900 underline"
+            className="inline-flex w-full items-center justify-center rounded-full border border-rose-300 bg-white/85 px-5 py-2.5 text-xs font-bold text-rose-800 shadow-sm transition hover:bg-white hover:scale-[1.01]"
           >
-            Create Your Own Game • Admin Dashboard →
+            Open Admin Dashboard (Create Game) →
           </Link>
         </div>
       </motion.div>
