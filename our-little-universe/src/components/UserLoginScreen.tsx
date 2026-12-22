@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
@@ -90,6 +91,15 @@ export default function UserLoginScreen() {
             {loading ? 'Signing In...' : 'Play Our Story ❤️'}
           </button>
         </form>
+
+        <div className="mt-6 pt-4 border-t border-rose-200/60">
+          <Link
+            href="/admin"
+            className="text-xs font-semibold text-rose-700 hover:text-rose-900 underline"
+          >
+            Create Your Own Game • Admin Dashboard →
+          </Link>
+        </div>
       </motion.div>
     </main>
   );
