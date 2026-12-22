@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { getDataDir } from '@/lib/db';
 
 const MIME_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -25,7 +26,7 @@ export async function GET(
   const safeGameId = gameId.replace(/[^a-zA-Z0-9_-]/g, '');
   const safeFilename = path.basename(filename);
 
-  const filePath = path.join(process.cwd(), 'data', 'uploads', safeGameId, safeFilename);
+  const filePath = path.join(getDataDir(), 'uploads', safeGameId, safeFilename);
   if (!fs.existsSync(filePath)) {
     return NextResponse.json({ error: 'File not found' }, { status: 404 });
   }

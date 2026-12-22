@@ -9,7 +9,14 @@ interface DatabaseSchema {
   progress: Record<string, GameProgress>;
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data');
+export function getDataDir(): string {
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join('/tmp', 'our-little-universe-data');
+  }
+  return path.join(process.cwd(), 'data');
+}
+
+const DATA_DIR = getDataDir();
 const DB_PATH = path.join(DATA_DIR, 'universe-db.json');
 
 export function createDefaultUniverse(id: string): UniverseConfig {
