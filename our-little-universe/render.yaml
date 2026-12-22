@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: our-little-universe
+    runtime: node
+    plan: free
+    rootDir: our-little-universe
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: ADMIN_PASSWORD
+        value: love2026
+      - key: AUTH_SECRET
+        generateValue: true
